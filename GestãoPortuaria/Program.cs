@@ -1,4 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("PortoDbContext") ?? throw new InvalidOperationException("Connection string 'PortoDbContext' not found.");
+
+builder.Services.AddDbContext<PortoDbContext>(options => options.UseSqlServer(connectionString));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

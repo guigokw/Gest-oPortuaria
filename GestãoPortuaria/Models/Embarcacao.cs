@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.ComponentModel.DataAnnotations;
 using GestãoPortuaria.Validations;
 using GestãoPortuaria.Validations.SeuProjetoMvc.Validations;
+using GestãoPortuaria.Enum;
 
 namespace GestãoPortuaria.Models
 {
@@ -23,6 +24,24 @@ namespace GestãoPortuaria.Models
         [Required(ErrorMessage = "A bandeira é obrigatória.")]
         public string bandeira { get; set; }
 
+        [Required(ErrorMessage = "O tipo de embarcação é obrigatório.")]
+        public TipoEmbarcacao TipoEmbarcacao { get; set; }
+
+        [Required(ErrorMessage = "A capacidade de carga é obrigatória.")]
+        [Range(typeof(decimal), "0", "5000000", ErrorMessage = "A capacidade de carga deve estar entre 0 e 5000000 toneladas.")]
+        public decimal capacidadeCarga { get; set; }
+
+        [Required(ErrorMessage = "O comprimento da embarcação é obrigatório.")]
+        [Range(typeof(decimal), "0", "400", ErrorMessage = "O comprimento da embarcação deve estar entre 0 e 400.")]
+        public decimal comprimento { get; set; }
+
+        [Required(ErrorMessage = "A largura da embarcação é obrigatória.")]
+        [Range(typeof(decimal), "0.5", "25", ErrorMessage = "A largura da embarcação deve estar entre 0.5 e 25.")]
+        public decimal calado { get; set; }
+
+
+        [Required(ErrorMessage = "O calado da embarcação é obrigatório.")]
+        public SituacaoOperacionalEmbarcacao situacaoOperacional { get; set; }
 
     }
 }
