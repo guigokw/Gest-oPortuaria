@@ -1,0 +1,66 @@
+@model GestãoPortuaria.Models.Atracacao
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Atracacao</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="ImoEmbarcacao" class="control-label"></label>
+                <input asp-for="ImoEmbarcacao" class="form-control" />
+                <span asp-validation-for="ImoEmbarcacao" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="idBerco" class="control-label"></label>
+                <input asp-for="idBerco" class="form-control" />
+                <span asp-validation-for="idBerco" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="dataAtracacaoPrevistoChegada" class="control-label"></label>
+                <input asp-for="dataAtracacaoPrevistoChegada" class="form-control" />
+                <span asp-validation-for="dataAtracacaoPrevistoChegada" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="dataAtracacaoReaisChegada" class="control-label"></label>
+                <input asp-for="dataAtracacaoReaisChegada" class="form-control" />
+                <span asp-validation-for="dataAtracacaoReaisChegada" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="dataAtracacaoPrevistoSaida" class="control-label"></label>
+                <input asp-for="dataAtracacaoPrevistoSaida" class="form-control" />
+                <span asp-validation-for="dataAtracacaoPrevistoSaida" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="dataAtracacaoReaisSaida" class="control-label"></label>
+                <input asp-for="dataAtracacaoReaisSaida" class="form-control" />
+                <span asp-validation-for="dataAtracacaoReaisSaida" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="situacaoAtracacao" class="control-label"></label>
+                <input asp-for="situacaoAtracacao" class="form-control" />
+                <span asp-validation-for="situacaoAtracacao" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>

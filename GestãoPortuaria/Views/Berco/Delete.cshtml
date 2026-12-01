@@ -1,0 +1,66 @@
+@model GestãoPortuaria.Models.Berco
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<h1>Delete</h1>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>GestãoPortuaria.Models.Berco</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.nomeBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.nomeBerco)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.comprimentoBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.comprimentoBerco)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.profundidadeBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.profundidadeBerco)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.caladoMaximoPermitido)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.caladoMaximoPermitido)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.tipoOperacaoBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.tipoOperacaoBerco)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.situacaoOperacionalBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.situacaoOperacionalBerco)
+        </dd>
+    </dl>
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="IdBerco" />
+        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <a asp-action="Index">Back to List</a>
+    </form>
+</div>

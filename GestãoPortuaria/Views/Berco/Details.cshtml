@@ -1,0 +1,59 @@
+@model GestãoPortuaria.Models.Berco
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Berco</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.nomeBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.nomeBerco)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.comprimentoBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.comprimentoBerco)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.profundidadeBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.profundidadeBerco)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.caladoMaximoPermitido)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.caladoMaximoPermitido)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.tipoOperacaoBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.tipoOperacaoBerco)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.situacaoOperacionalBerco)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.situacaoOperacionalBerco)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.IdBerco">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

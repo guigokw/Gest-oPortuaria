@@ -9,6 +9,7 @@
         missao,
         em_espera,
         manutencao,
-        emergencia
+        emergencia,
+        inativa
     }
 }

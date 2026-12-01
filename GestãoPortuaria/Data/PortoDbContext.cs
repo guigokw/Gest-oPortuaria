@@ -4,6 +4,16 @@ namespace GestãoPortuaria.Data
 {
     public class PortoDbContext : DbContext
     {
-    public DbSet<GestãoPortuaria.Models.Embarcacao> Embarcacao { get; set; } = default!;
+
+        
+
+        public PortoDbContext(DbContextOptions<PortoDbContext> options) : base(options)
+        {
+        }
+        public DbSet<GestãoPortuaria.Models.Embarcacao> Embarcacao { get; set; } = default!;
+
+        public DbSet<GestãoPortuaria.Models.Berco> Berco { get; set; } = default!;
+
+        public DbSet<GestãoPortuaria.Models.Atracacao> Atracacao { get; set; } = default!;
     }
 }
