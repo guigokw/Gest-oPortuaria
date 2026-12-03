@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Data;
+using GestãoPortuaria.Enum;
 
 public class BercoesController : Controller
 {
@@ -19,7 +20,7 @@ public class BercoesController : Controller
         return View(await _context.Berco.ToListAsync());
     }
 
-    // GET: BERCOS/Details/5
+    // GET: BERCOS/Details/5 aqui é o detalhe do berço, onde você pode ver as informações detalhadas de um berço específico como consultar a disponibilidade.
     public async Task<IActionResult> Details(int? idberco)
     {
         if (idberco == null)
@@ -142,6 +143,46 @@ public class BercoesController : Controller
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> ConsultarHistoricoUtilizacao(int? idberco) {
+        if (idberco == null)
+        {
+            return NotFound();
+        }
+        var berco = await _context.Berco
+            .FirstOrDefaultAsync(m => m.IdBerco == idberco);
+        if (berco == null)
+        {
+            return NotFound();
+        }
+        var historicoAtracacoes = await _context.Atracacao
+            .Where(a => a.idBerco == idberco)
+            .ToListAsync();
+        var viewModel = new HistoricoUtilizacaoViewModel
+        {
+            Berco = berco,
+            HistoricoAtracacoes = historicoAtracacoes
+        };
+        return View(viewModel);
+    }
+
+    public async Task<IActionResult> InativarBercos(int? idberco)
+    {
+        if (idberco == null)
+        {
+            return NotFound();
+        }
+        var berco = await _context.Berco.FindAsync(idberco);
+        if (berco == null)
+        {
+            return NotFound();
+        }
+        berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.interditado;
+        _context.Update(berco);
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
 
     private bool BercoExists(int? idberco)
     {

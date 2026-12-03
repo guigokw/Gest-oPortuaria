@@ -40,16 +40,16 @@ namespace GestãoPortuaria.Migrations
                     b.Property<DateTimeOffset>("dataAtracacaoPrevistoSaida")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<DateTimeOffset>("dataAtracacaoReaisChegada")
+                    b.Property<DateTimeOffset?>("dataAtracacaoReaisChegada")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<DateTimeOffset>("dataAtracacaoReaisSaida")
+                    b.Property<DateTimeOffset?>("dataAtracacaoReaisSaida")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<int>("idBerco")
                         .HasColumnType("int");
 
-                    b.Property<int>("situacaoAtracacao")
+                    b.Property<int?>("situacaoAtracacao")
                         .HasColumnType("int");
 
                     b.HasKey("idAtracacao");

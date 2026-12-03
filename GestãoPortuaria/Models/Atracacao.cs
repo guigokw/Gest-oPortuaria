@@ -19,17 +19,14 @@ namespace GestãoPortuaria.Models
         [Required(ErrorMessage = "A data de previsão da atracação é obrigatória.")]
         public DateTimeOffset dataAtracacaoPrevistoChegada { get; set; }
 
-        [Required(ErrorMessage = "A data real da atracação é obrigatória.")]
         public DateTimeOffset? dataAtracacaoReaisChegada { get; set; }
 
         [Required(ErrorMessage = "A data de previsão da saída da atracação é obrigatória.")]
         public DateTimeOffset? dataAtracacaoPrevistoSaida { get; set; }
 
-        [Required(ErrorMessage = "A data real da saída da atracação é obrigatória.")]
         public DateTimeOffset? dataAtracacaoReaisSaida { get; set; }
 
-        [Required(ErrorMessage = "A situação da atracação é obrigatória.")]
-        public SituacaoAtracacao situacaoAtracacao { get; set; }
+        public SituacaoAtracacao? situacaoAtracacao { get; set; }
 
 
     }

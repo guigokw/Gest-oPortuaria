@@ -1,4 +1,5 @@
 using GestãoPortuaria.Data;
+using GestaoPortuaria.Services;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("PortoDbContext") ?? throw new InvalidOperationException("Connection string 'PortoDbContext' not found.");
@@ -7,6 +8,8 @@ builder.Services.AddDbContext<PortoDbContext>(options => options.UseSqlServer(co
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<AtracacaoService>();
+
 
 var app = builder.Build();
 

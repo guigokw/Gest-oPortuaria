@@ -5,7 +5,7 @@
         pre_partida,
         navegacao,
         manobra,
-        atracacao,
+        atracada,
         missao,
         em_espera,
         manutencao,
