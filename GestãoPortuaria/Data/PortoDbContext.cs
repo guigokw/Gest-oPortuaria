@@ -7,6 +7,14 @@ namespace GestãoPortuaria.Data
 
         
 
+        public DbSet<GestãoPortuaria.Models.OperacaoPortuaria> OperacaoPortuaria { get; set; } = default!;
+
+        
+
+        public DbSet<GestãoPortuaria.Models.Carga> Carga { get; set; } = default!;
+
+        
+
         public PortoDbContext(DbContextOptions<PortoDbContext> options) : base(options)
         {
         }

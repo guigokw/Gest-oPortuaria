@@ -1,5 +1,7 @@
 using GestãoPortuaria.Data;
-using GestaoPortuaria.Services;
+using GestãoPortuaria.Repositorio.Implementacoes;
+using GestãoPortuaria.Repositorio.Interfaces;
+using GestãoPortuaria.Services;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("PortoDbContext") ?? throw new InvalidOperationException("Connection string 'PortoDbContext' not found.");
@@ -8,7 +10,13 @@ builder.Services.AddDbContext<PortoDbContext>(options => options.UseSqlServer(co
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<IAtracacaoRepositorio, AtracacaoRepositorio>();
 builder.Services.AddScoped<AtracacaoService>();
+
+builder.Services.AddScoped<IBercoRepositorio, BercoRepositorio>();
+builder.Services.AddScoped<BercoService>();
+
 
 
 var app = builder.Build();

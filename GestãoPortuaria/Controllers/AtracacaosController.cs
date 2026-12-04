@@ -1,228 +1,175 @@
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
-using GestaoPortuaria.Services;
-using GestãoPortuaria.Enum;
+using GestãoPortuaria.Services;
 
-public class AtracacaosController : Controller
+namespace GestãoPortuaria.Controllers
 {
-    private readonly PortoDbContext _context;
-    private readonly AtracacaoService _atracacaoService;
-
-    public AtracacaosController(PortoDbContext context, AtracacaoService atracacaoService)
+    public class AtracacaosController : Controller
     {
-        _context = context;
-        _atracacaoService = atracacaoService;
-    }
+        private readonly AtracacaoService _atracacaoService;
 
-    // GET: ATRACACAOS
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.Atracacao.ToListAsync());
-    }
-
-    // GET: ATRACACAOS/Details/5
-    public async Task<IActionResult> Details(int? idatracacao)
-    {
-        if (idatracacao == null)
+        public AtracacaosController(AtracacaoService atracacaoService)
         {
-            return NotFound();
+            _atracacaoService = atracacaoService;
         }
 
-        var atracacao = await _context.Atracacao
-            .FirstOrDefaultAsync(m => m.idAtracacao == idatracacao);
-        if (atracacao == null)
+        // GET: Atracacaos (Visão Geral)
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            var atracacoes = await _atracacaoService.ListarTodasAsync();
+            return View(atracacoes);
         }
 
-        return View(atracacao);
-    }
-
-
-    // GET: ATRACACAOS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: ATRACACAOS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("idAtracacao,ImoEmbarcacao,idBerco,dataAtracacaoPrevistoChegada,dataAtracacaoPrevistoSaida")] Atracacao atracacao)
-    {
-        var errosValidacao = await _atracacaoService.ValidarAtracacaoAsync(atracacao);
-
-        foreach (var erro in errosValidacao)
+        // GET: Atracacaos/Details/5
+        public async Task<IActionResult> Details(int? idatracacao)
         {
-            ModelState.AddModelError(string.Empty, erro);
-        }
+            if (idatracacao == null) return NotFound();
 
-        if (ModelState.IsValid)
-        {
-            atracacao.situacaoAtracacao = SituacaoAtracacao.previsto;
-            _context.Add(atracacao);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(atracacao);
-    }
+            var atracacao = await _atracacaoService.ObterPorIdAsync(idatracacao.Value);
+            if (atracacao == null) return NotFound();
 
-    // GET: ATRACACAOS/Edit/5
-    public async Task<IActionResult> Edit(int? idatracacao)
-    {
-        if (idatracacao == null)
-        {
-            return NotFound();
-        }
-
-        var atracacao = await _context.Atracacao.FindAsync(idatracacao);
-        if (atracacao == null)
-        {
-            return NotFound();
-        }
-        return View(atracacao);
-    }
-
-    // POST: ATRACACAOS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idatracacao, [Bind("idAtracacao,ImoEmbarcacao,idBerco,dataAtracacaoPrevistoChegada,dataAtracacaoReaisChegada,dataAtracacaoPrevistoSaida,dataAtracacaoReaisSaida,situacaoAtracacao")] Atracacao atracacao)
-    {
-        if (idatracacao != atracacao.idAtracacao)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                _context.Update(atracacao);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!AtracacaoExists(atracacao.idAtracacao))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(atracacao);
-    }
-
-    // GET: ATRACACAOS/Delete/5
-    public async Task<IActionResult> Delete(int? idatracacao)
-    {
-        if (idatracacao == null)
-        {
-            return NotFound();
-        }
-
-        var atracacao = await _context.Atracacao
-            .FirstOrDefaultAsync(m => m.idAtracacao == idatracacao);
-        if (atracacao == null)
-        {
-            return NotFound();
-        }
-
-        return View(atracacao);
-    }
-
-    // POST: ATRACACAOS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idatracacao)
-    {
-        var atracacao = await _context.Atracacao.FindAsync(idatracacao);
-        if (atracacao != null)
-        {
-            _context.Atracacao.Remove(atracacao);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    public async Task<IActionResult> RegistrarChegada(int? idatracacao)
-    {
-        if (idatracacao == null)
-        {
-            return NotFound();
-        }
-        var atracacao = await _context.Atracacao.FindAsync(idatracacao);
-        if (atracacao == null)
-        {
-            return NotFound();
-        }
-
-        var berco = _atracacaoService.GetBercoById(atracacao.idBerco);
-        var embarcacao = _atracacaoService.GetEmbarcacaoByImo(atracacao.ImoEmbarcacao);
-
-        atracacao.dataAtracacaoReaisChegada = DateTimeOffset.Now;
-        atracacao.situacaoAtracacao = SituacaoAtracacao.atracado;
-        berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.ocupado;
-        embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.atracada;
-        _context.Update(atracacao);
-        _context.Update(berco);
-        _context.Update(embarcacao);
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    public async Task<IActionResult> RegistrarSaida(int? idatracacao)
-    {
-        if (idatracacao == null)
-        {
-            return NotFound();
-        }
-        var atracacao = await _context.Atracacao.FindAsync(idatracacao);
-        if (atracacao == null)
-        {
-            return NotFound();
-        }
-
-        if (atracacao.dataAtracacaoReaisChegada == null)
-        {
-            ModelState.AddModelError(string.Empty, "Não é possível registrar a saída pois a embarcação ainda não chegou");
             return View(atracacao);
         }
 
-
-        if (atracacao.dataAtracacaoReaisChegada >= DateTimeOffset.Now)
+        // GET: Atracacaos/Create (Agendar atracação)
+        public IActionResult Create()
         {
-           ModelState.AddModelError(string.Empty, "A data real de saída deve ser posterior à data real de chegada.");
+            return View();
         }
 
-        var berco = _atracacaoService.GetBercoById(atracacao.idBerco);
-        var embarcacao = _atracacaoService.GetEmbarcacaoByImo(atracacao.ImoEmbarcacao);
+        // POST: Atracacaos/Create (Agendar atracação)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("idAtracacao,ImoEmbarcacao,idBerco,dataAtracacaoPrevistoChegada,dataAtracacaoPrevistoSaida")] Atracacao atracacao)
+        {
+            var errosValidacao = await _atracacaoService.ValidarAgendamentoAsync(atracacao);
 
+            foreach (var erro in errosValidacao)
+            {
+                ModelState.AddModelError(string.Empty, erro);
+            }
 
-        atracacao.dataAtracacaoReaisSaida = DateTimeOffset.Now;
-        atracacao.situacaoAtracacao = SituacaoAtracacao.operacao_concluida;
-        berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.livre;
-        embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.navegacao;
-        _context.Update(atracacao);
-        _context.Update(berco);
-        _context.Update(embarcacao);
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
+            if (ModelState.IsValid)
+            {
+                await _atracacaoService.AgendarAtracacaoAsync(atracacao);
+                return RedirectToAction(nameof(ConsultarProgramacaoFutura));
+            }
+            return View(atracacao);
+        }
 
-    private bool AtracacaoExists(int? idatracacao)
-    {
-        return _context.Atracacao.Any(e => e.idAtracacao == idatracacao);
+        // GET: Atracacaos/Edit/5
+        public async Task<IActionResult> Edit(int? idatracacao)
+        {
+            if (idatracacao == null) return NotFound();
+
+            var atracacao = await _atracacaoService.ObterPorIdAsync(idatracacao.Value);
+            if (atracacao == null) return NotFound();
+
+            return View(atracacao);
+        }
+
+        // POST: Atracacaos/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int? idatracacao, [Bind("idAtracacao,ImoEmbarcacao,idBerco,dataAtracacaoPrevistoChegada,dataAtracacaoReaisChegada,dataAtracacaoPrevistoSaida,dataAtracacaoReaisSaida,situacaoAtracacao")] Atracacao atracacao)
+        {
+            if (idatracacao != atracacao.idAtracacao) return NotFound();
+
+            var errosValidacao = await _atracacaoService.ValidarAgendamentoAsync(atracacao, isEdicao: true);
+
+            foreach (var erro in errosValidacao)
+            {
+                ModelState.AddModelError(string.Empty, erro);
+            }
+
+            if (ModelState.IsValid)
+            {
+                var atualizado = await _atracacaoService.AtualizarAtracacaoAsync(atracacao);
+                if (!atualizado) return NotFound();
+
+                return RedirectToAction(nameof(Index));
+            }
+            return View(atracacao);
+        }
+
+        // GET: Atracacaos/Delete/5
+        public async Task<IActionResult> Delete(int? idatracacao)
+        {
+            if (idatracacao == null) return NotFound();
+
+            var atracacao = await _atracacaoService.ObterPorIdAsync(idatracacao.Value);
+            if (atracacao == null) return NotFound();
+
+            return View(atracacao);
+        }
+
+        // POST: Atracacaos/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int? idatracacao)
+        {
+            if (idatracacao != null)
+            {
+                await _atracacaoService.RemoverAtracacaoAsync(idatracacao.Value);
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Funcionalidade: Registrar chegada
+        public async Task<IActionResult> RegistrarChegada(int? idatracacao)
+        {
+            if (idatracacao == null) return NotFound();
+
+            var (sucesso, erro) = await _atracacaoService.RegistrarChegadaAsync(idatracacao.Value);
+            if (!sucesso)
+            {
+                if (erro == "Não encontrado") return NotFound();
+                TempData["Erro"] = erro;
+                return RedirectToAction(nameof(ConsultarProgramacaoFutura));
+            }
+
+            TempData["Sucesso"] = "Chegada registrada com sucesso!";
+            return RedirectToAction(nameof(ConsultarAtracoesAtuais));
+        }
+
+        // Funcionalidade: Registrar saída
+        public async Task<IActionResult> RegistrarSaida(int? idatracacao)
+        {
+            if (idatracacao == null) return NotFound();
+
+            var (sucesso, erro) = await _atracacaoService.RegistrarSaidaAsync(idatracacao.Value);
+            if (!sucesso)
+            {
+                if (erro == "Não encontrado") return NotFound();
+                TempData["Erro"] = erro;
+                return RedirectToAction(nameof(ConsultarAtracoesAtuais));
+            }
+
+            TempData["Sucesso"] = "Saída registrada e operação concluída!";
+            return RedirectToAction(nameof(ConsultarHistorico));
+        }
+
+        // Funcionalidade: Consultar atracações atuais
+        public async Task<IActionResult> ConsultarAtracoesAtuais()
+        {
+            var atuais = await _atracacaoService.ConsultarAtracoesAtuaisAsync();
+            return View(atuais);
+        }
+
+        // Funcionalidade: Consultar programação futura
+        public async Task<IActionResult> ConsultarProgramacaoFutura()
+        {
+            var futuras = await _atracacaoService.ConsultarProgramacaoFuturaAsync();
+            return View(futuras);
+        }
+
+        // Funcionalidade: Consultar histórico
+        public async Task<IActionResult> ConsultarHistorico()
+        {
+            var historico = await _atracacaoService.ConsultarHistoricoAsync();
+            return View(historico);
+        }
     }
 }
+

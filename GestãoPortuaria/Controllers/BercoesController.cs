@@ -1,191 +1,140 @@
-
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
-using GestãoPortuaria.Enum;
+using GestãoPortuaria.Services;
 
-public class BercoesController : Controller
+namespace GestãoPortuaria.Controllers
 {
-    private readonly PortoDbContext _context;
-
-    public BercoesController(PortoDbContext context)
+    public class BercoesController : Controller
     {
-        _context = context;
-    }
+        private readonly BercoService _bercoService;
 
-    // GET: BERCOS
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.Berco.ToListAsync());
-    }
-
-    // GET: BERCOS/Details/5 aqui é o detalhe do berço, onde você pode ver as informações detalhadas de um berço específico como consultar a disponibilidade.
-    public async Task<IActionResult> Details(int? idberco)
-    {
-        if (idberco == null)
+        public BercoesController(BercoService bercoService)
         {
-            return NotFound();
+            _bercoService = bercoService;
         }
 
-        var berco = await _context.Berco
-            .FirstOrDefaultAsync(m => m.IdBerco == idberco);
-        if (berco == null)
+        // GET: Bercoes
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            return View(await _bercoService.ListarTodosAsync());
         }
 
-        return View(berco);
-    }
-
-    // GET: BERCOS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: BERCOS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdBerco,nomeBerco,comprimentoBerco,profundidadeBerco,caladoMaximoPermitido,tipoOperacaoBerco,situacaoOperacionalBerco")] Berco berco)
-    {
-        if (ModelState.IsValid)
+        // GET: Bercoes/Details/5
+        public async Task<IActionResult> Details(int? idberco)
         {
-            _context.Add(berco);
-            await _context.SaveChangesAsync();
+            if (idberco == null) return NotFound();
+
+            var berco = await _bercoService.ObterPorIdAsync(idberco.Value);
+            if (berco == null) return NotFound();
+
+            return View(berco);
+        }
+
+        // GET: Bercoes/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Bercoes/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("IdBerco,nomeBerco,comprimentoBerco,profundidadeBerco,caladoMaximoPermitido,tipoOperacaoBerco,situacaoOperacionalBerco")] Berco berco)
+        {
+            var errosValidacao = await _bercoService.ValidarBercoAsync(berco);
+            foreach (var erro in errosValidacao)
+                ModelState.AddModelError(string.Empty, erro);
+
+            if (ModelState.IsValid)
+            {
+                await _bercoService.CriarBercoAsync(berco);
+                return RedirectToAction(nameof(Index));
+            }
+            return View(berco);
+        }
+
+        // GET: Bercoes/Edit/5
+        public async Task<IActionResult> Edit(int? idberco)
+        {
+            if (idberco == null) return NotFound();
+
+            var berco = await _bercoService.ObterPorIdAsync(idberco.Value);
+            if (berco == null) return NotFound();
+
+            return View(berco);
+        }
+
+        // POST: Bercoes/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int? idberco, [Bind("IdBerco,nomeBerco,comprimentoBerco,profundidadeBerco,caladoMaximoPermitido,tipoOperacaoBerco,situacaoOperacionalBerco")] Berco berco)
+        {
+            if (idberco != berco.IdBerco) return NotFound();
+
+            var errosValidacao = await _bercoService.ValidarBercoAsync(berco, isEdicao: true);
+            foreach (var erro in errosValidacao)
+                ModelState.AddModelError(string.Empty, erro);
+
+            if (ModelState.IsValid)
+            {
+                var atualizado = await _bercoService.AtualizarBercoAsync(berco);
+                if (!atualizado) return NotFound();
+
+                return RedirectToAction(nameof(Index));
+            }
+            return View(berco);
+        }
+
+        // GET: Bercoes/Delete/5
+        public async Task<IActionResult> Delete(int? idberco)
+        {
+            if (idberco == null) return NotFound();
+
+            var berco = await _bercoService.ObterPorIdAsync(idberco.Value);
+            if (berco == null) return NotFound();
+
+            return View(berco);
+        }
+
+        // POST: Bercoes/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int? idberco)
+        {
+            if (idberco == null) return NotFound();
+
+            var (sucesso, erro) = await _bercoService.RemoverBercoAsync(idberco.Value);
+            if (!sucesso)
+            {
+                if (erro == "Não encontrado") return NotFound();
+                TempData["Erro"] = erro;
+            }
+
             return RedirectToAction(nameof(Index));
         }
-        return View(berco);
-    }
 
-    // GET: BERCOS/Edit/5
-    public async Task<IActionResult> Edit(int? idberco)
-    {
-        if (idberco == null)
+        public async Task<IActionResult> ConsultarHistoricoUtilizacao(int? idberco)
         {
-            return NotFound();
+            if (idberco == null) return NotFound();
+
+            var viewModel = await _bercoService.ConsultarHistoricoUtilizacaoAsync(idberco.Value);
+            if (viewModel == null) return NotFound();
+
+            return View(viewModel);
         }
 
-        var berco = await _context.Berco.FindAsync(idberco);
-        if (berco == null)
+        public async Task<IActionResult> InativarBercos(int? idberco)
         {
-            return NotFound();
-        }
-        return View(berco);
-    }
+            if (idberco == null) return NotFound();
 
-    // POST: BERCOS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idberco, [Bind("IdBerco,nomeBerco,comprimentoBerco,profundidadeBerco,caladoMaximoPermitido,tipoOperacaoBerco,situacaoOperacionalBerco")] Berco berco)
-    {
-        if (idberco != berco.IdBerco)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
+            var (sucesso, erro) = await _bercoService.InativarBercoAsync(idberco.Value);
+            if (!sucesso)
             {
-                _context.Update(berco);
-                await _context.SaveChangesAsync();
+                if (erro == "Não encontrado") return NotFound();
+                TempData["Erro"] = erro;
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!BercoExists(berco.IdBerco))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+
             return RedirectToAction(nameof(Index));
         }
-        return View(berco);
-    }
-
-    // GET: BERCOS/Delete/5
-    public async Task<IActionResult> Delete(int? idberco)
-    {
-        if (idberco == null)
-        {
-            return NotFound();
-        }
-
-        var berco = await _context.Berco
-            .FirstOrDefaultAsync(m => m.IdBerco == idberco);
-        if (berco == null)
-        {
-            return NotFound();
-        }
-
-        return View(berco);
-    }
-
-    // POST: BERCOS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idberco)
-    {
-        var berco = await _context.Berco.FindAsync(idberco);
-        if (berco != null)
-        {
-            _context.Berco.Remove(berco);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    public async Task<IActionResult> ConsultarHistoricoUtilizacao(int? idberco) {
-        if (idberco == null)
-        {
-            return NotFound();
-        }
-        var berco = await _context.Berco
-            .FirstOrDefaultAsync(m => m.IdBerco == idberco);
-        if (berco == null)
-        {
-            return NotFound();
-        }
-        var historicoAtracacoes = await _context.Atracacao
-            .Where(a => a.idBerco == idberco)
-            .ToListAsync();
-        var viewModel = new HistoricoUtilizacaoViewModel
-        {
-            Berco = berco,
-            HistoricoAtracacoes = historicoAtracacoes
-        };
-        return View(viewModel);
-    }
-
-    public async Task<IActionResult> InativarBercos(int? idberco)
-    {
-        if (idberco == null)
-        {
-            return NotFound();
-        }
-        var berco = await _context.Berco.FindAsync(idberco);
-        if (berco == null)
-        {
-            return NotFound();
-        }
-        berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.interditado;
-        _context.Update(berco);
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-
-    private bool BercoExists(int? idberco)
-    {
-        return _context.Berco.Any(e => e.IdBerco == idberco);
     }
 }

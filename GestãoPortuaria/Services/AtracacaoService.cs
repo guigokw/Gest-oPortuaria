@@ -1,112 +1,210 @@
-﻿using GestãoPortuaria.Data;
-using GestãoPortuaria.Enum;
+﻿using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
-using Microsoft.EntityFrameworkCore;
+using GestãoPortuaria.Repositorio.Interfaces;
 
-namespace GestaoPortuaria.Services
+namespace GestãoPortuaria.Services
 {
     public class AtracacaoService
     {
-        private readonly PortoDbContext _context;
+        private readonly IAtracacaoRepositorio _atracacaoRepo;
 
-        public AtracacaoService(PortoDbContext context)
+        public AtracacaoService(IAtracacaoRepositorio atracacaoRepo)
         {
-            _context = context;
+            _atracacaoRepo = atracacaoRepo;
         }
 
-        public Embarcacao GetEmbarcacaoByImo(string imo)
-        {
-            return _context.Embarcacao.FirstOrDefault(e => e.numeroIMO == imo);
-        }
+        public async Task<List<Atracacao>> ListarTodasAsync()
+            => await _atracacaoRepo.ListarTodasAsync();
 
-        public Berco GetBercoById(int idBerco)
-        {
-            return _context.Berco.FirstOrDefault(b => b.IdBerco == idBerco);
-        }
+        public async Task<Atracacao?> ObterPorIdAsync(int idAtracacao)
+            => await _atracacaoRepo.ObterPorIdAsync(idAtracacao);
 
-        // Retorna uma lista de erros (se estiver vazia, está tudo válido!)
-        public async Task<List<string>> ValidarAtracacaoAsync(Atracacao atracacao)
+        public async Task<List<Atracacao>> ConsultarAtracoesAtuaisAsync()
+            => await _atracacaoRepo.ListarAtracoesAtuaisAsync();
+
+        public async Task<List<Atracacao>> ConsultarProgramacaoFuturaAsync()
+            => await _atracacaoRepo.ListarProgramacaoFuturaAsync();
+
+        public async Task<List<Atracacao>> ConsultarHistoricoAsync()
+            => await _atracacaoRepo.ListarHistoricoAsync();
+
+        // Validações para Agendar / Editar Atracação
+        public async Task<List<string>> ValidarAgendamentoAsync(Atracacao atracacao, bool isEdicao = false)
         {
             var erros = new List<string>();
 
-            if (GetBercoById(atracacao.idBerco) == null || GetEmbarcacaoByImo(atracacao.ImoEmbarcacao) == null)
+            var berco = await _atracacaoRepo.ObterBercoPorIdAsync(atracacao.idBerco);
+            var embarcacao = await _atracacaoRepo.ObterEmbarcacaoPorImoAsync(atracacao.ImoEmbarcacao);
+
+            if (berco == null || embarcacao == null)
             {
                 erros.Add("Embarcação ou Berço não encontrados.");
                 return erros;
             }
 
-            // Cada regra fica isolada em um método fácil de ler
-            ValidarComprimento(atracacao, erros);
-            ValidarCaladoEProfundidade(atracacao, erros);
-            ValidarSituacaoOperacional(atracacao, erros);
-            validarDatas(atracacao, erros);
-            validarBercoEEmbarcacao(atracacao, erros);
+            ValidarComprimento(embarcacao, berco, erros);
+            ValidarCaladoEProfundidade(embarcacao, berco, erros);
+            ValidarBercoDisponivelParaAgendamento(berco, erros);
+            ValidarDatasPrevistas(atracacao, erros, isEdicao);
+
+            int? ignorarId = isEdicao ? atracacao.idAtracacao : null;
+            await ValidarConflitoDeAgendaAsync(atracacao, erros, ignorarId);
 
             return erros;
         }
 
-        private void ValidarComprimento(Atracacao atracacao, List<string> erros)
+        // Funcionalidade: Agendar atracação
+        public async Task AgendarAtracacaoAsync(Atracacao atracacao)
         {
-            if (GetEmbarcacaoByImo(atracacao.ImoEmbarcacao).comprimento > GetBercoById(atracacao.idBerco).comprimentoBerco)
-            {
-                erros.AddRange("idBerco", "O berço selecionado não é adequado para a embarcação, pois o comprimento da embarcação excede o comprimento do berço.");
-            }
+            atracacao.situacaoAtracacao = SituacaoAtracacao.previsto;
+            atracacao.dataAtracacaoReaisChegada = null;
+            atracacao.dataAtracacaoReaisSaida = null;
+
+            await _atracacaoRepo.AdicionarAsync(atracacao);
         }
-        
-        private void ValidarCaladoEProfundidade(Atracacao atracacao, List<string> erros)
-        { 
-            // Exemplo com 10% de folga abaixo da quilha (UKC)
-            decimal profundidadeNecessaria = GetEmbarcacaoByImo(atracacao.ImoEmbarcacao).calado * 1.10m;
-            if (profundidadeNecessaria > GetBercoById(atracacao.idBerco).profundidadeBerco)
+
+        public async Task<bool> AtualizarAtracacaoAsync(Atracacao atracacao)
+        {
+            if (!await _atracacaoRepo.ExisteAsync(atracacao.idAtracacao))
+                return false;
+
+            await _atracacaoRepo.AtualizarAsync(atracacao);
+            return true;
+        }
+
+        public async Task RemoverAtracacaoAsync(int idAtracacao)
+        {
+            var atracacao = await _atracacaoRepo.ObterPorIdAsync(idAtracacao);
+            if (atracacao != null)
             {
-                erros.Add($"Profundidade insuficiente: necessário no mínimo {profundidadeNecessaria:F2}m (com folga de segurança) e o berço tem {GetBercoById(atracacao.idBerco).profundidadeBerco:F2}m.");
+                await _atracacaoRepo.RemoverAsync(atracacao);
             }
         }
 
-        private void ValidarSituacaoOperacional(Atracacao atracacao, List<string> erros)
+        // Funcionalidade: Registrar chegada
+        public async Task<(bool Sucesso, string Erro)> RegistrarChegadaAsync(int idAtracacao)
         {
-            var berco = GetBercoById(atracacao.idBerco);
+            var atracacao = await _atracacaoRepo.ObterPorIdAsync(idAtracacao);
+            if (atracacao == null) return (false, "Não encontrado");
+
+            if (atracacao.situacaoAtracacao != SituacaoAtracacao.previsto)
+                return (false, "Apenas atracações com situação 'Previsto' podem ter a chegada registrada.");
+
+            var berco = await _atracacaoRepo.ObterBercoPorIdAsync(atracacao.idBerco);
+            var embarcacao = await _atracacaoRepo.ObterEmbarcacaoPorImoAsync(atracacao.ImoEmbarcacao);
+
+            if (berco == null || embarcacao == null)
+                return (false, "Berço ou embarcação não encontrados.");
+
             if (berco.situacaoOperacionalBerco != SituacaoOperacionalBerco.livre)
+                return (false, "O berço selecionado não está livre no momento para receber a embarcação.");
+
+            if (embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.atracada)
+                return (false, "Esta embarcação já consta como atracada em outro berço.");
+
+            atracacao.dataAtracacaoReaisChegada = DateTimeOffset.Now;
+            atracacao.situacaoAtracacao = SituacaoAtracacao.atracado;
+
+            berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.ocupado;
+            embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.atracada;
+
+            await _atracacaoRepo.SalvarAlteracoesAsync();
+            return (true, string.Empty);
+        }
+
+        // Funcionalidade: Registrar saída
+        public async Task<(bool Sucesso, string Erro)> RegistrarSaidaAsync(int idAtracacao)
+        {
+            var atracacao = await _atracacaoRepo.ObterPorIdAsync(idAtracacao);
+            if (atracacao == null) return (false, "Não encontrado");
+
+            if (atracacao.situacaoAtracacao != SituacaoAtracacao.atracado || atracacao.dataAtracacaoReaisChegada == null)
+                return (false, "Não é possível registrar a saída pois a embarcação não está atracada.");
+
+            var agora = DateTimeOffset.Now;
+            if (agora <= atracacao.dataAtracacaoReaisChegada)
+                return (false, "A data e horário reais de saída devem ser posteriores à chegada.");
+
+            var berco = await _atracacaoRepo.ObterBercoPorIdAsync(atracacao.idBerco);
+            var embarcacao = await _atracacaoRepo.ObterEmbarcacaoPorImoAsync(atracacao.ImoEmbarcacao);
+
+            atracacao.dataAtracacaoReaisSaida = agora;
+            atracacao.situacaoAtracacao = SituacaoAtracacao.operacao_concluida;
+
+            if (berco != null)
+                berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.livre;
+
+            if (embarcacao != null)
+                embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.navegacao;
+
+            await _atracacaoRepo.SalvarAlteracoesAsync();
+            return (true, string.Empty);
+        }
+
+        // --- REGRAS PRIVADAS DE VALIDAÇÃO ---
+
+        private void ValidarComprimento(Embarcacao embarcacao, Berco berco, List<string> erros)
+        {
+            if (embarcacao.comprimento > berco.comprimentoBerco)
             {
-                erros.Add("O berço selecionado não está disponível para operação no momento.");
+                erros.Add($"Comprimento incompatível: a embarcação possui {embarcacao.comprimento}m e o berço comporta no máximo {berco.comprimentoBerco}m.");
             }
         }
 
-        private void validarDatas(Atracacao atracacao, List<string> erros)
+        private void ValidarCaladoEProfundidade(Embarcacao embarcacao, Berco berco, List<string> erros)
+        {
+            decimal profundidadeNecessaria = embarcacao.calado * 1.10m; // 10% de folga abaixo da quilha
+            if (profundidadeNecessaria > berco.profundidadeBerco)
+            {
+                erros.Add($"Profundidade insuficiente: necessário no mínimo {profundidadeNecessaria:F2}m (com folga de segurança) e o berço possui {berco.profundidadeBerco:F2}m.");
+            }
+        }
+
+        private void ValidarBercoDisponivelParaAgendamento(Berco berco, List<string> erros)
+        {
+            // Se o berço estiver interditado ou em manutenção, não aceita agendamentos
+            // (Se estiver 'ocupado' agora, pode aceitar agendamento para o futuro, desde que não haja conflito de horário)
+            if (berco.situacaoOperacionalBerco != SituacaoOperacionalBerco.livre &&
+                berco.situacaoOperacionalBerco != SituacaoOperacionalBerco.ocupado)
+            {
+                erros.Add("O berço selecionado está indisponível (interditado ou em manutenção) para novos agendamentos.");
+            }
+        }
+
+        private void ValidarDatasPrevistas(Atracacao atracacao, List<string> erros, bool isEdicao)
         {
             if (atracacao.dataAtracacaoPrevistoChegada >= atracacao.dataAtracacaoPrevistoSaida)
             {
-                erros.AddRange("dataAtracacaoPrevistoSaida", "A data de previsão de saída deve ser posterior à data de previsão de chegada.");
+                erros.Add("A data/hora prevista de saída deve ser posterior à data/hora prevista de chegada.");
             }
-            if (atracacao.dataAtracacaoPrevistoChegada < DateTimeOffset.Now)
+
+            if (!isEdicao && atracacao.dataAtracacaoPrevistoChegada < DateTimeOffset.Now)
             {
-                erros.Add("A data de previsão de chegada não pode ser anterior à data atual.");
+                erros.Add("A data/hora prevista de chegada não pode ser anterior ao momento atual.");
             }
         }
 
-        private void validarBercoEEmbarcacao(Atracacao atracacao, List<string> erros)
+        private async Task ValidarConflitoDeAgendaAsync(Atracacao atracacao, List<string> erros, int? ignorarId)
         {
-            if (BercoUtilizado(atracacao.idBerco))
+            if (await _atracacaoRepo.ExisteConflitoHorarioBercoAsync(
+                atracacao.idBerco,
+                atracacao.dataAtracacaoPrevistoChegada,
+                (DateTimeOffset)atracacao.dataAtracacaoPrevistoSaida,
+                ignorarId))
             {
-                erros.Add("O berço selecionado já está em uso para outra atracação.");
+                erros.Add("Já existe outra atracação agendada ou em andamento para este berço neste intervalo de datas/horários.");
             }
-            if (EmbarcacaoUtilizada(atracacao.ImoEmbarcacao))
+
+            if (await _atracacaoRepo.ExisteConflitoHorarioEmbarcacaoAsync(
+                atracacao.ImoEmbarcacao,
+                atracacao.dataAtracacaoPrevistoChegada,
+                (DateTimeOffset)atracacao.dataAtracacaoPrevistoSaida,
+                ignorarId))
             {
-                erros.Add("A embarcação selecionada já está atracada e não pode ser movida para dois berços ao mesmo tempo.");
+                erros.Add("Esta embarcação já possui uma atracação agendada ou em andamento neste intervalo de datas/horários.");
             }
         }
-
-        private bool BercoUtilizado(int idBerco)
-        {
-            return _context.Atracacao.Any(a => a.idBerco == idBerco);
-        }
-
-        private bool EmbarcacaoUtilizada(string imoEmbarcacao)
-        {
-            return _context.Atracacao.Any(a => a.ImoEmbarcacao == imoEmbarcacao);
-        }
-
-
     }
 }
+
 

@@ -90,6 +90,48 @@ namespace GestãoPortuaria.Migrations
                     b.ToTable("Berco");
                 });
 
+            modelBuilder.Entity("GestãoPortuaria.Models.Carga", b =>
+                {
+                    b.Property<int>("idCarga")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("idCarga"));
+
+                    b.Property<string>("cnpjEmpresa")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("descricaoCarga")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("destinoCarga")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("origemCarga")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("pesoCarga")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("quantidadeCarga")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("tipoCarga")
+                        .HasColumnType("int");
+
+                    b.Property<int>("unidadeMedida")
+                        .HasColumnType("int");
+
+                    b.HasKey("idCarga");
+
+                    b.ToTable("Carga");
+                });
+
             modelBuilder.Entity("GestãoPortuaria.Models.Embarcacao", b =>
                 {
                     b.Property<string>("numeroIMO")
@@ -126,6 +168,45 @@ namespace GestãoPortuaria.Migrations
                         .IsUnique();
 
                     b.ToTable("Embarcacao");
+                });
+
+            modelBuilder.Entity("GestãoPortuaria.Models.OperacaoPortuaria", b =>
+                {
+                    b.Property<int>("idOperacaoPortuaria")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("idOperacaoPortuaria"));
+
+                    b.Property<string>("CpfFuncionario")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IMOembarcacao")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("dataHoraFimOperacao")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("dataHoraInicioOperacao")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("idAtracacao")
+                        .HasColumnType("int");
+
+                    b.Property<int>("idCarga")
+                        .HasColumnType("int");
+
+                    b.Property<int>("situacaoOperacaoPortuaria")
+                        .HasColumnType("int");
+
+                    b.Property<int>("tipoOperacaoPortuaria")
+                        .HasColumnType("int");
+
+                    b.HasKey("idOperacaoPortuaria");
+
+                    b.ToTable("OperacaoPortuaria");
                 });
 #pragma warning restore 612, 618
         }

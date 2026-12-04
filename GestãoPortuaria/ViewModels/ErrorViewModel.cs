@@ -1,4 +1,4 @@
-namespace GestãoPortuaria.Models
+namespace GestãoPortuaria.ViewModels
 {
     public class ErrorViewModel
     {

@@ -1,0 +1,77 @@
+@model IEnumerable<GestãoPortuaria.Models.OperacaoPortuaria>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.tipoOperacaoPortuaria)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IMOembarcacao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.idAtracacao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.idCarga)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CpfFuncionario)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.dataHoraInicioOperacao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.dataHoraFimOperacao)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.situacaoOperacaoPortuaria)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.tipoOperacaoPortuaria)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IMOembarcacao)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.idAtracacao)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.idCarga)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CpfFuncionario)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.dataHoraInicioOperacao)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.dataHoraFimOperacao)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.situacaoOperacaoPortuaria)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.idOperacaoPortuaria">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.idOperacaoPortuaria">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.idOperacaoPortuaria">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
