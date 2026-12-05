@@ -1,37 +1,30 @@
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
-using GestãoPortuaria.Validations.SeuProjetoMvc.Validations;
-using GestãoPortuaria.Enum;
+using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Mvc;
 
 public class EmbarcacaosController : Controller
 {
-    private readonly PortoDbContext _context;
+    private readonly EmbarcacaoService _embarcacaoService;
 
-    public EmbarcacaosController(PortoDbContext context)
+    public EmbarcacaosController(EmbarcacaoService embarcacaoService)
     {
-        _context = context;
+        _embarcacaoService = embarcacaoService;
     }
 
     // GET: EMBARCACAOS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Embarcacao.ToListAsync());
+        return View(await _embarcacaoService.ListarTodasEmbarcacoesAsync());
     }
 
     // GET: EMBARCACAOS/Details/5
-    public async Task<IActionResult> Details(Imo7DigitosAtributte numeroImo)
+    public async Task<IActionResult> Details(string? numeroImo)
     {
-        if (numeroImo == null)
-        {
-            return NotFound();
-        }
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
 
-        var embarcacao = await _context.Embarcacao
-           .Where(m => m.numeroIMO.Contains(numeroImo.ToString()))
-           .FirstOrDefaultAsync();
+        var embarcacao = await _embarcacaoService.BuscarEmbarcacaoPorImoAsync(numeroImo);
+
         if (embarcacao == null)
         {
             return NotFound();
@@ -51,26 +44,26 @@ public class EmbarcacaosController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("IdEmbarcacao,NomeEmbarcacao,numeroIMO,bandeira,TipoEmbarcacao,capacidadeCarga,comprimento,calado,situacaoOperacional")] Embarcacao embarcacao)
+    public async Task<IActionResult> Create([Bind("NomeEmbarcacao,numeroIMO,bandeira,TipoEmbarcacao,capacidadeCarga,comprimento,calado,situacaoOperacional")] Embarcacao embarcacao)
     {
+        var errosValidacao = await _embarcacaoService.ValidarEmbarcacaoAsync(embarcacao);
+        foreach (var erro in errosValidacao)
+            ModelState.AddModelError(string.Empty, erro);
+
         if (ModelState.IsValid)
         {
-            _context.Add(embarcacao);
-            await _context.SaveChangesAsync();
+            await _embarcacaoService.AdicionarEmbarcacaoAsync(embarcacao);
             return RedirectToAction(nameof(Index));
         }
         return View(embarcacao);
     }
 
     // GET: EMBARCACAOS/Edit/5
-    public async Task<IActionResult> Edit(Imo7DigitosAtributte numeroImo)
+    public async Task<IActionResult> Edit(string? numeroImo)
     {
-        if (numeroImo == null)
-        {
-            return NotFound();
-        }
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
 
-        var embarcacao = await _context.Embarcacao.FindAsync(numeroImo);
+        var embarcacao = await _embarcacaoService.BuscarEmbarcacaoPorImoAsync(numeroImo);
         if (embarcacao == null)
         {
             return NotFound();
@@ -83,58 +76,38 @@ public class EmbarcacaosController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Imo7DigitosAtributte numeroImo, [Bind("IdEmbarcacao,NomeEmbarcacao,numeroIMO,bandeira,TipoEmbarcacao,capacidadeCarga,comprimento,calado,situacaoOperacional")] Embarcacao embarcacao)
+    public async Task<IActionResult> Edit(string? numeroImo, [Bind("NomeEmbarcacao,numeroIMO,bandeira,TipoEmbarcacao,capacidadeCarga,comprimento,calado,situacaoOperacional")] Embarcacao embarcacao)
     {
-        if (!embarcacao.numeroIMO.Contains(numeroImo.ToString()))
-        {
+        if (string.IsNullOrWhiteSpace(numeroImo) || numeroImo != embarcacao.numeroIMO)
             return NotFound();
-        }
 
         if (ModelState.IsValid)
         {
-            try
+            var atualizado = await _embarcacaoService.AtualizarEmbarcacaoAsync(embarcacao);
+
+            if (!atualizado)
             {
-                _context.Update(embarcacao);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!EmbarcacaoExists(numeroImo))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+
             return RedirectToAction(nameof(Index));
         }
         return View(embarcacao);
+
     }
 
-    // GET: EMBARCACAOS/Delete/5
-    public async Task<IActionResult> Delete(Imo7DigitosAtributte numeroImo)
-    {
-        if (numeroImo == null)
-        {
-            return NotFound();
-        }
+      
+    
 
-        var embarcacao = await _context.Embarcacao
-            .FirstOrDefaultAsync(m => m.numeroIMO.Contains(numeroImo.ToString()));
+    // GET: EMBARCACAOS/Delete/5
+    public async Task<IActionResult> Delete(string? numeroImo)
+    {
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
+
+        var embarcacao = await _embarcacaoService.BuscarEmbarcacaoPorImoAsync(numeroImo);
         if (embarcacao == null)
         {
             return NotFound();
-        }
-
-        var atracacaoExiste = await _context.Atracacao
-            .AnyAsync(a => a.ImoEmbarcacao.Contains(numeroImo.ToString()));
-
-        if (atracacaoExiste)
-        {
-            ModelState.AddModelError(string.Empty, "Não é possível excluir a embarcação, pois existem atracações associadas a ela.");
-            return View("DeleteError", embarcacao); // Retorna para uma view de erro personalizada
         }
 
         return View(embarcacao);
@@ -143,28 +116,25 @@ public class EmbarcacaosController : Controller
     // POST: EMBARCACAOS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(Imo7DigitosAtributte numeroImo)
+    public async Task<IActionResult> DeleteConfirmed(string? numeroImo)
     {
-        var embarcacao = await _context.Embarcacao.FindAsync(numeroImo);
-        if (embarcacao != null)
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
+
+        var (sucesso, erro) = await _embarcacaoService.RemoverEmbarcacaoAsync(numeroImo);
+        if (!sucesso)
         {
-            _context.Embarcacao.Remove(embarcacao);
+            if (erro == "Não encontrado") return NotFound();
+            TempData["Erro"] = erro;
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
-    private bool EmbarcacaoExists(Imo7DigitosAtributte numeroIMO)
+    public async Task<IActionResult> BuscarHistoricoAtracacoes(string? numeroImo)
     {
-        return _context.Embarcacao.Any(e => e.numeroIMO.Contains(numeroIMO.ToString()));
-    }
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
 
-    public async Task<IActionResult> BuscarHistoricoAtracacoes(Imo7DigitosAtributte ImoEmbarcacao)
-    {
-        var historicoAtracacoes = await _context.Atracacao
-            .Where(a => a.ImoEmbarcacao.Contains(ImoEmbarcacao.ToString()))
-            .ToListAsync();
+        var historicoAtracacoes = await _embarcacaoService.BuscarHistoricoAtracacaoAsync(numeroImo);
 
         if (historicoAtracacoes == null || historicoAtracacoes.Count == 0)
         {
@@ -173,33 +143,29 @@ public class EmbarcacaosController : Controller
         return View(historicoAtracacoes);
     }
 
-    public async Task<IActionResult> BuscarPorNome(string nome)
+    public async Task<IActionResult> BuscarPorNome(string? nome)
     {
-        var embarcacaco = await _context.Embarcacao
-            .Where( a=> a.NomeEmbarcacao.Contains(nome))
-            .ToListAsync();
+        if (string.IsNullOrWhiteSpace(nome)) return NotFound();
 
-        if (embarcacaco == null || embarcacaco.Count == 0)
+        var embarcacoes = await _embarcacaoService.BuscarEmbarcacaoPorNomeAsync(nome);
+
+        if (embarcacoes.Count == 0)
         {
             return NotFound("Nenhuma embarcação encontrada com o nome especificado.");
         }
-        return View(embarcacaco);
+        return View(embarcacoes);
     }
 
-    public async Task<IActionResult> InativarEmbarcacao(Imo7DigitosAtributte numeroImo)
+    public async Task<IActionResult> InativarEmbarcacao(string? numeroImo)
     {
-        if (numeroImo == null)
+        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
+
+        var (sucesso, erro) = await _embarcacaoService.InativarEmbarcacaoAsync(numeroImo);
+        if (!sucesso)
         {
-            return NotFound();
+            if (erro == "Não encontrado") return NotFound();
+            TempData["Erro"] = erro;
         }
-        var embarcacao = await _context.Embarcacao.FindAsync(numeroImo);
-        if (embarcacao == null)
-        {
-            return NotFound();
-        }
-        embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.inativa;
-        _context.Update(embarcacao);
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 }

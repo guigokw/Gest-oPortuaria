@@ -17,6 +17,9 @@ builder.Services.AddScoped<AtracacaoService>();
 builder.Services.AddScoped<IBercoRepositorio, BercoRepositorio>();
 builder.Services.AddScoped<BercoService>();
 
+builder.Services.AddScoped<IEmbarcacaoRepository, EmbarcacaoRepository>();
+builder.Services.AddScoped<EmbarcacaoService>();
+
 
 
 var app = builder.Build();
