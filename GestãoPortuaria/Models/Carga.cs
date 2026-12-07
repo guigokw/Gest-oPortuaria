@@ -18,11 +18,11 @@ namespace GestãoPortuaria.Models
         public TipoCarga tipoCarga { get; set; }
 
         [Required(ErrorMessage = "O peso da carga é obrigatório.")]
-        [Range(typeof(decimal), "0", "4000000", ErrorMessage = "O peso da carga deve estar entre 0 e 4000000 toneladas.")]
+        [Range(typeof(decimal), "1", "4000000", ErrorMessage = "O peso da carga deve estar entre 1 e 4000000 toneladas.")]
         public decimal pesoCarga { get; set; }
 
         [Required(ErrorMessage = "A quantidade da carga é obrigatória.")]
-        [Range(typeof(decimal), "0", "5000000", ErrorMessage = "A quantidade da carga deve estar entre 0 e 5000000.")]
+        [Range(typeof(decimal), "1", "5000000", ErrorMessage = "A quantidade da carga deve estar entre 1 e 5000000.")]
         public decimal quantidadeCarga { get; set; }
 
         [Required(ErrorMessage = "A unidade de medida é obrigatória.")]
@@ -37,5 +37,7 @@ namespace GestãoPortuaria.Models
         [ForeignKey("Empresa")]
        
         public string cnpjEmpresa { get; set; }
+
+        public SituacaoCarga situacaoCarga { get; set; }
     }
 }

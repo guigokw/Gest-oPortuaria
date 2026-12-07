@@ -1,150 +1,123 @@
-
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
+using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Mvc;
 
-public class CargasController : Controller
+namespace GestãoPortuaria.Controllers
 {
-    private readonly PortoDbContext _context;
-
-    public CargasController(PortoDbContext context)
+    public class CargasController : Controller
     {
-        _context = context;
-    }
+        private readonly CargaService _cargaService;
 
-    // GET: CARGAS
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.Carga.ToListAsync());
-    }
-
-    // GET: CARGAS/Details/5
-    public async Task<IActionResult> Details(int? idcarga)
-    {
-        if (idcarga == null)
+        public CargasController(CargaService cargaService)
         {
-            return NotFound();
+            _cargaService = cargaService;
         }
 
-        var carga = await _context.Carga
-            .FirstOrDefaultAsync(m => m.idCarga == idcarga);
-        if (carga == null)
+        public async Task<IActionResult> Index(TipoCarga? tipoCarga, SituacaoCarga? situacaoCarga, bool apenasComHistorico = false)
         {
-            return NotFound();
+            ViewBag.TipoCargaSelecionado = tipoCarga?.ToString();
+            ViewBag.SituacaoCargaSelecionada = situacaoCarga?.ToString();
+            ViewBag.ApenasComHistorico = apenasComHistorico;
+
+            var cargas = await _cargaService.ConsultarCargasAsync(tipoCarga, situacaoCarga, apenasComHistorico);
+            return View(cargas);
         }
 
-        return View(carga);
-    }
-
-    // GET: CARGAS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: CARGAS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("idCarga,descricaoCarga,tipoCarga,pesoCarga,quantidadeCarga,unidadeMedida,origemCarga,destinoCarga,cnpjEmpresa")] Carga carga)
-    {
-        if (ModelState.IsValid)
+        public async Task<IActionResult> Details(int? id)
         {
-            _context.Add(carga);
-            await _context.SaveChangesAsync();
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var carga = await _cargaService.BuscarPelaIdAsync(id.Value);
+            return carga == null ? NotFound() : View(carga);
+        }
+
+        public IActionResult Create()
+        {
+            return View(new Carga { situacaoCarga = SituacaoCarga.Manifestada });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("descricaoCarga,tipoCarga,pesoCarga,quantidadeCarga,unidadeMedida,origemCarga,destinoCarga,cnpjEmpresa,situacaoCarga")] Carga carga)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(carga);
+            }
+
+            await _cargaService.AdicionarCargaAsync(carga);
+            TempData["Sucesso"] = "Carga cadastrada com sucesso.";
             return RedirectToAction(nameof(Index));
         }
-        return View(carga);
-    }
 
-    // GET: CARGAS/Edit/5
-    public async Task<IActionResult> Edit(int? idcarga)
-    {
-        if (idcarga == null)
+        public async Task<IActionResult> Edit(int? id)
         {
-            return NotFound();
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var carga = await _cargaService.BuscarPelaIdAsync(id.Value);
+            return carga == null ? NotFound() : View(carga);
         }
 
-        var carga = await _context.Carga.FindAsync(idcarga);
-        if (carga == null)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("idCarga,descricaoCarga,tipoCarga,pesoCarga,quantidadeCarga,unidadeMedida,origemCarga,destinoCarga,cnpjEmpresa,situacaoCarga")] Carga carga)
         {
-            return NotFound();
-        }
-        return View(carga);
-    }
+            if (id != carga.idCarga)
+            {
+                return NotFound();
+            }
 
-    // POST: CARGAS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idcarga, [Bind("idCarga,descricaoCarga,tipoCarga,pesoCarga,quantidadeCarga,unidadeMedida,origemCarga,destinoCarga,cnpjEmpresa")] Carga carga)
-    {
-        if (idcarga != carga.idCarga)
+            if (!ModelState.IsValid)
+            {
+                return View(carga);
+            }
+
+            if (!await _cargaService.AtualizarCargaAsync(carga))
+            {
+                return NotFound();
+            }
+
+            TempData["Sucesso"] = "Carga atualizada com sucesso.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Delete(int? id)
         {
-            return NotFound();
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var carga = await _cargaService.BuscarPelaIdAsync(id.Value);
+            return carga == null ? NotFound() : View(carga);
         }
 
-        if (ModelState.IsValid)
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
             try
             {
-                _context.Update(carga);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!CargaExists(carga.idCarga))
+                if (!await _cargaService.RemoverCargaAsync(id))
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
             }
+            catch (InvalidOperationException exception)
+            {
+                TempData["Erro"] = exception.Message;
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["Sucesso"] = "Carga removida com sucesso.";
             return RedirectToAction(nameof(Index));
         }
-        return View(carga);
-    }
-
-    // GET: CARGAS/Delete/5
-    public async Task<IActionResult> Delete(int? idcarga)
-    {
-        if (idcarga == null)
-        {
-            return NotFound();
-        }
-
-        var carga = await _context.Carga
-            .FirstOrDefaultAsync(m => m.idCarga == idcarga);
-        if (carga == null)
-        {
-            return NotFound();
-        }
-
-        return View(carga);
-    }
-
-    // POST: CARGAS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idcarga)
-    {
-        var carga = await _context.Carga.FindAsync(idcarga);
-        if (carga != null)
-        {
-            _context.Carga.Remove(carga);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool CargaExists(int? idcarga)
-    {
-        return _context.Carga.Any(e => e.idCarga == idcarga);
     }
 }

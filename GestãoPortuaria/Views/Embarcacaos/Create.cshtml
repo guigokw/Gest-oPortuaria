@@ -1,0 +1,66 @@
+@model Embarcacao
+
+@{
+    ViewData["Title"] = "Nova embarcação";
+}
+
+<h1>Nova embarcação</h1>
+<p class="text-muted">Informe os dados de identificação, capacidade e situação da embarcação.</p>
+<hr />
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="NomeEmbarcacao" class="form-label">Nome da embarcação</label>
+                    <input asp-for="NomeEmbarcacao" class="form-control" />
+                    <span asp-validation-for="NomeEmbarcacao" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="numeroIMO" class="form-label">Número IMO</label>
+                    <input asp-for="numeroIMO" class="form-control" inputmode="numeric" maxlength="7" placeholder="7 dígitos" />
+                    <span asp-validation-for="numeroIMO" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="bandeira" class="form-label">Bandeira</label>
+                    <input asp-for="bandeira" class="form-control" placeholder="País da bandeira" />
+                    <span asp-validation-for="bandeira" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="TipoEmbarcacao" class="form-label">Tipo de embarcação</label>
+                    <select asp-for="TipoEmbarcacao" asp-items="Html.GetEnumSelectList<TipoEmbarcacao>()" class="form-select"></select>
+                    <span asp-validation-for="TipoEmbarcacao" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="capacidadeCarga" class="form-label">Capacidade de carga (t)</label>
+                    <input asp-for="capacidadeCarga" class="form-control" type="number" min="0" max="5000000" step="0.01" />
+                    <span asp-validation-for="capacidadeCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="comprimento" class="form-label">Comprimento (m)</label>
+                    <input asp-for="comprimento" class="form-control" type="number" min="0" max="400" step="0.01" />
+                    <span asp-validation-for="comprimento" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="calado" class="form-label">Calado (m)</label>
+                    <input asp-for="calado" class="form-control" type="number" min="0.5" max="25" step="0.01" />
+                    <span asp-validation-for="calado" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="situacaoOperacional" class="form-label">Situação operacional</label>
+                    <select asp-for="situacaoOperacional" asp-items="Html.GetEnumSelectList<SituacaoOperacionalEmbarcacao>()" class="form-select"></select>
+                    <span asp-validation-for="situacaoOperacional" class="text-danger"></span>
+                </div>
+                <div class="col-12 d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Salvar embarcação</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

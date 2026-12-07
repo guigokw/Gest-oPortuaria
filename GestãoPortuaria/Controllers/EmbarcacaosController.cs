@@ -135,12 +135,9 @@ public class EmbarcacaosController : Controller
         if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
 
         var historicoAtracacoes = await _embarcacaoService.BuscarHistoricoAtracacaoAsync(numeroImo);
+        ViewData["NumeroIMO"] = numeroImo;
 
-        if (historicoAtracacoes == null || historicoAtracacoes.Count == 0)
-        {
-            return NotFound("Nenhuma atracação encontrada para a embarcação especificada.");
-        }
-        return View(historicoAtracacoes);
+        return View("~/Views/Embarcacaos/BuscarHistoricoAtracacoes.cshtml", historicoAtracacoes);
     }
 
     public async Task<IActionResult> BuscarPorNome(string? nome)
@@ -153,7 +150,7 @@ public class EmbarcacaosController : Controller
         {
             return NotFound("Nenhuma embarcação encontrada com o nome especificado.");
         }
-        return View(embarcacoes);
+        return View(nameof(Index), embarcacoes);
     }
 
     public async Task<IActionResult> InativarEmbarcacao(string? numeroImo)

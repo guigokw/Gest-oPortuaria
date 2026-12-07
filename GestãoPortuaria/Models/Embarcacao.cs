@@ -36,7 +36,7 @@ namespace GestãoPortuaria.Models
         public decimal comprimento { get; set; }
 
         [Required(ErrorMessage = "O calado da embarcação é obrigatório.")]
-        [Range(typeof(decimal), "0.5", "25", ErrorMessage = "O calado da embarcação deve estar entre 0.5 e 25.")]
+        [Range(typeof(decimal), "0,5", "25", ErrorMessage = "O calado da embarcação deve estar entre 0,5 e 25.")]
         public decimal calado { get; set; }
 
 

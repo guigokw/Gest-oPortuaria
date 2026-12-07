@@ -1,0 +1,50 @@
+@model IEnumerable<Atracacao>
+
+@{
+    ViewData["Title"] = "Histórico de atracações";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1>Histórico de atracações</h1>
+        <p class="text-muted mb-0">Embarcação IMO @ViewData["NumeroIMO"]</p>
+    </div>
+    <a asp-controller="Embarcacaos" asp-action="Index" class="btn btn-outline-secondary">Voltar para embarcações</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Berço</th>
+                <th>Chegada prevista</th>
+                <th>Chegada real</th>
+                <th>Saída prevista</th>
+                <th>Saída real</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Ainda não há atracações registradas para esta embarcação.</td></tr>
+            }
+            else
+            {
+                @foreach (var atracacao in Model)
+                {
+                    <tr>
+                        <td>#@atracacao.idBerco</td>
+                        <td>@atracacao.dataAtracacaoPrevistoChegada.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(atracacao.dataAtracacaoReaisChegada?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@(atracacao.dataAtracacaoPrevistoSaida?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@(atracacao.dataAtracacaoReaisSaida?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@(atracacao.situacaoAtracacao?.ToString() ?? "Não informada")</td>
+                        <td><a asp-controller="Atracacaos" asp-action="Details" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-sm btn-outline-primary">Detalhes</a></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

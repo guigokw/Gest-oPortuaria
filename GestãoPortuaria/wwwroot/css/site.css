@@ -29,3 +29,61 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.home-hero {
+  color: #fff;
+  background: linear-gradient(120deg, #123b55 0%, #176b78 100%);
+  box-shadow: 0 1rem 2.5rem rgba(18, 59, 85, 0.16);
+}
+
+.home-hero .lead {
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 42rem;
+}
+
+.home-eyebrow,
+.home-module-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.home-eyebrow {
+  color: #9de0d6;
+}
+
+.home-hero-mark {
+  display: flex;
+  width: 10rem;
+  height: 10rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 2rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 3rem;
+  font-weight: 700;
+  transform: rotate(4deg);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.home-module-card {
+  border: 1px solid #e4ebef;
+  box-shadow: 0 0.4rem 1.2rem rgba(18, 59, 85, 0.05);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.home-module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.8rem 1.8rem rgba(18, 59, 85, 0.1);
+}
+
+.home-module-label {
+  color: #397f83;
+}
+
+.home-tip {
+  border-left: 4px solid #397f83;
+  background: #f0f7f7;
+  color: #29444f;
+}

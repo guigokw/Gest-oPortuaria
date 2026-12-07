@@ -38,16 +38,9 @@ namespace GestãoPortuaria.Services
         public async Task<bool> AtracacaoExisteAsync(string numeroIMO)
         => await _embarcacaoRepo.AtracacaoExiste(numeroIMO);
 
-        public async Task<List<Atracacao>> BuscarHistoricoAtracacaoAsync(string numeroIMO)
+        public Task<List<Atracacao>> BuscarHistoricoAtracacaoAsync(string numeroIMO)
         {
-            var historico = await _embarcacaoRepo.BuscarHistoricoAtracacao(numeroIMO);
-
-            if (historico == null || historico.Count == 0)
-            {
-                throw new Exception("Nenhuma atracação encontrada para a embarcação com o número IMO fornecido.");
-            }
-
-            return historico;
+            return _embarcacaoRepo.BuscarHistoricoAtracacao(numeroIMO);
         }
 
         public async Task AdicionarEmbarcacaoAsync(Embarcacao embarcacao)

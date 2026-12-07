@@ -1,8 +1,99 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Início";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="home-hero rounded-4 p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="home-eyebrow">GESTÃO PORTUÁRIA</span>
+            <h1 class="display-5 fw-bold mt-2 mb-3">Bem-vindo ao seu painel de operações</h1>
+            <p class="lead mb-4">Acesse os cadastros e acompanhe os principais recursos do porto em um só lugar.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Atracacaos" asp-action="Create" class="btn btn-light btn-lg">Agendar atracação</a>
+                <a asp-controller="Cargas" asp-action="Create" class="btn btn-outline-light btn-lg">Cadastrar carga</a>
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+            <div class="home-hero-mark" aria-hidden="true">GP</div>
+        </div>
+    </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+        <h2 class="h3 mb-1">Módulos do sistema</h2>
+        <p class="text-muted mb-0">Escolha uma área para consultar ou cadastrar informações.</p>
+    </div>
 </div>
+
+<div class="row g-3">
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">LOGÍSTICA</span>
+                <h3 class="h4 mt-2">Cargas</h3>
+                <p class="text-muted">Cadastre cargas, consulte situações e filtre movimentações vinculadas a operações.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="Cargas" asp-action="Index" class="btn btn-primary">Ver cargas</a>
+                    <a asp-controller="Cargas" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">FROTA</span>
+                <h3 class="h4 mt-2">Embarcações</h3>
+                <p class="text-muted">Consulte a frota e mantenha os dados de identificação, capacidade e situação atualizados.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="Embarcacaos" asp-action="Index" class="btn btn-primary">Ver embarcações</a>
+                    <a asp-controller="Embarcacaos" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">AGENDA</span>
+                <h3 class="h4 mt-2">Atracações</h3>
+                <p class="text-muted">Acesse a programação, consulte horários previstos e reais e agende novas atracações.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="Atracacaos" asp-action="Index" class="btn btn-primary">Ver atracações</a>
+                    <a asp-controller="Atracacaos" asp-action="Create" class="btn btn-outline-primary">Agendar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">INFRAESTRUTURA</span>
+                <h3 class="h4 mt-2">Berços</h3>
+                <p class="text-muted">Consulte dimensões, tipos de operação e situação operacional dos berços portuários.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="Bercoes" asp-action="Index" class="btn btn-primary">Ver berços</a>
+                    <a asp-controller="Bercoes" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">OPERAÇÃO</span>
+                <h3 class="h4 mt-2">Operações portuárias</h3>
+                <p class="text-muted">Consulte e registre operações associadas a embarcações, atracações e cargas.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="OperacaoPortuarias" asp-action="Index" class="btn btn-primary">Ver operações</a>
+                    <a asp-controller="OperacaoPortuarias" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="home-tip mt-4 rounded-3 p-3">
+    <strong>Comece por aqui:</strong> cadastre embarcações e berços antes de agendar atracações. Assim, você terá os identificadores necessários para testar o fluxo.
+</section>

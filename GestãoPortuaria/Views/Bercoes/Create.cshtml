@@ -1,0 +1,56 @@
+@model Berco
+
+@{
+    ViewData["Title"] = "Novo berço";
+}
+
+<h1>Novo berço</h1>
+<p class="text-muted">Cadastre as dimensões, o tipo de operação e a disponibilidade do berço.</p>
+<hr />
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="nomeBerco" class="form-label">Nome do berço</label>
+                    <input asp-for="nomeBerco" class="form-control" />
+                    <span asp-validation-for="nomeBerco" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="tipoOperacaoBerco" class="form-label">Tipo de operação</label>
+                    <select asp-for="tipoOperacaoBerco" asp-items="Html.GetEnumSelectList<TipoOperacaoBerco>()" class="form-select"></select>
+                    <span asp-validation-for="tipoOperacaoBerco" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="comprimentoBerco" class="form-label">Comprimento (m)</label>
+                    <input asp-for="comprimentoBerco" class="form-control" type="number" min="150" max="400" step="0.01" />
+                    <span asp-validation-for="comprimentoBerco" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="profundidadeBerco" class="form-label">Profundidade (m)</label>
+                    <input asp-for="profundidadeBerco" class="form-control" type="number" min="10" max="25" step="0.01" />
+                    <span asp-validation-for="profundidadeBerco" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="caladoMaximoPermitido" class="form-label">Calado máximo (m)</label>
+                    <input asp-for="caladoMaximoPermitido" class="form-control" type="number" min="11" max="25" step="0.01" />
+                    <span asp-validation-for="caladoMaximoPermitido" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="situacaoOperacionalBerco" class="form-label">Situação operacional</label>
+                    <select asp-for="situacaoOperacionalBerco" asp-items="Html.GetEnumSelectList<SituacaoOperacionalBerco>()" class="form-select"></select>
+                    <span asp-validation-for="situacaoOperacionalBerco" class="text-danger"></span>
+                </div>
+                <div class="col-12 d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Salvar berço</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

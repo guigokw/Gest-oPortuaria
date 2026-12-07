@@ -1,0 +1,128 @@
+@model IEnumerable<Atracacao>
+
+@{
+    ViewData["Title"] = "Atracações";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">Atracações</h1>
+        <p class="text-muted mb-0">Programação e acompanhamento das atracações.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ConsultarAtracoesAtuais" class="btn btn-outline-secondary">Atuais</a>
+        <a asp-action="ConsultarProgramacaoFutura" class="btn btn-outline-secondary">Programação futura</a>
+        <a asp-action="ConsultarHistorico" class="btn btn-outline-secondary">Histórico</a>
+        <a asp-action="Create" class="btn btn-primary">Agendar atracação</a>
+    </div>
+</div>
+
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @sucesso
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @erro
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Embarcação</th>
+                <th>Berço</th>
+                <th>Chegada prevista / real</th>
+                <th>Saída prevista / real</th>
+                <th>Situação</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhuma atracação cadastrada.</td></tr>
+            }
+            else
+            {
+                @foreach (var atracacao in Model)
+                {
+                    <tr>
+                        <td><strong>IMO @atracacao.ImoEmbarcacao</strong></td>
+                        <td>#@atracacao.idBerco</td>
+                        <td>
+                            <div>@atracacao.dataAtracacaoPrevistoChegada.ToString("dd/MM/yyyy HH:mm")</div>
+                            @if (atracacao.dataAtracacaoReaisChegada.HasValue)
+                            {
+                                <small class="text-success"><strong>✓ Real: @atracacao.dataAtracacaoReaisChegada.Value.ToString("dd/MM/yyyy HH:mm")</strong></small>
+                            }
+                            else
+                            {
+                                <small class="text-muted">Real: —</small>
+                            }
+                        </td>
+                        <td>
+                            <div>@(atracacao.dataAtracacaoPrevistoSaida?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                            @if (atracacao.dataAtracacaoReaisSaida.HasValue)
+                            {
+                                <small class="text-success"><strong>✓ Real: @atracacao.dataAtracacaoReaisSaida.Value.ToString("dd/MM/yyyy HH:mm")</strong></small>
+                            }
+                            else
+                            {
+                                <small class="text-muted">Real: —</small>
+                            }
+                        </td>
+                        <td>
+                            @{
+                                var badgeClass = atracacao.situacaoAtracacao switch
+                                {
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.previsto => "text-bg-info",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.fundeado => "text-bg-warning",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.em_manobra => "text-bg-warning",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.atracado => "text-bg-success",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.em_operacao => "text-bg-primary",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.operacao_concluida => "text-bg-secondary",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.desatracacao => "text-bg-warning",
+                                    GestãoPortuaria.Enum.SituacaoAtracacao.cancelado => "text-bg-danger",
+                                    _ => "text-bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@(atracacao.situacaoAtracacao?.ToString().Replace("_", " ") ?? "Não informada")</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a asp-action="Details" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-secondary" title="Detalhes">
+                                    <i class="bi bi-eye"></i> Detalhes
+                                </a>
+                                <a asp-action="Edit" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (atracacao.situacaoAtracacao == GestãoPortuaria.Enum.SituacaoAtracacao.previsto && !atracacao.dataAtracacaoReaisChegada.HasValue)
+                                {
+                                    <a asp-action="RegistrarChegada" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-success" title="Registrar chegada" onclick="return confirm('Registrar chegada neste momento?');">
+                                        <i class="bi bi-check-circle"></i> Chegada
+                                    </a>
+                                }
+                                @if (atracacao.situacaoAtracacao == GestãoPortuaria.Enum.SituacaoAtracacao.atracado && atracacao.dataAtracacaoReaisChegada.HasValue && !atracacao.dataAtracacaoReaisSaida.HasValue)
+                                {
+                                    <a asp-action="RegistrarSaida" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-warning" title="Registrar saída" onclick="return confirm('Registrar saída neste momento?');">
+                                        <i class="bi bi-arrow-right-circle"></i> Saída
+                                    </a>
+                                }
+                                <a asp-action="Delete" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-danger" title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

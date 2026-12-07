@@ -1,0 +1,90 @@
+@model IEnumerable<GestãoPortuaria.Models.OperacaoPortuaria>
+
+@{
+    ViewData["Title"] = "Operações portuárias";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">Operações portuárias</h1>
+        <p class="text-muted mb-0">Registro e acompanhamento de operações no porto.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Nova operação</a>
+</div>
+
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @sucesso
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @erro
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tipo</th>
+                <th>Embarcação (IMO)</th>
+                <th>Atracação</th>
+                <th>Carga</th>
+                <th>Funcionário (CPF)</th>
+                <th>Início</th>
+                <th>Fim</th>
+                <th>Situação</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">Nenhuma operação portuária registrada.</td>
+                </tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>#@item.idOperacaoPortuaria</strong></td>
+                    <td>@item.tipoOperacaoPortuaria.ToString().Replace("_", " ")</td>
+                    <td>@item.IMOembarcacao</td>
+                    <td>#@item.idAtracacao</td>
+                    <td>#@item.idCarga</td>
+                    <td>@item.CpfFuncionario</td>
+                    <td>@item.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(item.dataHoraFimOperacao?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                    <td>
+                        @{
+                            var badgeClass = item.situacaoOperacaoPortuaria switch
+                            {
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Planejada => "text-bg-info",
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.AguardandoInicio => "text-bg-secondary",
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.EmAndamento => "text-bg-warning",
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Paralisada => "text-bg-warning",
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Concluida => "text-bg-success",
+                                GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Cancelada => "text-bg-danger",
+                                _ => "text-bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass">@item.situacaoOperacaoPortuaria.ToString()</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a asp-action="Details" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-secondary">Detalhes</a>
+                            <a asp-action="Edit" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-danger">Excluir</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,71 @@
+@model Carga
+
+@{
+    ViewData["Title"] = "Nova carga";
+}
+
+<h1>Nova carga</h1>
+<p class="text-muted">Informe os dados para cadastrar uma carga no sistema.</p>
+<hr />
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="descricaoCarga" class="form-label">Descrição</label>
+                    <textarea asp-for="descricaoCarga" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="descricaoCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="tipoCarga" class="form-label">Tipo de carga</label>
+                    <select asp-for="tipoCarga" asp-items="Html.GetEnumSelectList<TipoCarga>()" class="form-select"></select>
+                    <span asp-validation-for="tipoCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="situacaoCarga" class="form-label">Situação</label>
+                    <select asp-for="situacaoCarga" asp-items="Html.GetEnumSelectList<SituacaoCarga>()" class="form-select"></select>
+                    <span asp-validation-for="situacaoCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="pesoCarga" class="form-label">Peso (toneladas)</label>
+                    <input asp-for="pesoCarga" class="form-control" type="number" min="1" max="4000000" step="0.01" />
+                    <span asp-validation-for="pesoCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="quantidadeCarga" class="form-label">Quantidade</label>
+                    <input asp-for="quantidadeCarga" class="form-control" type="number" min="1" max="5000000" step="0.01" />
+                    <span asp-validation-for="quantidadeCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="unidadeMedida" class="form-label">Unidade de medida</label>
+                    <select asp-for="unidadeMedida" asp-items="Html.GetEnumSelectList<UnidadeMedida>()" class="form-select"></select>
+                    <span asp-validation-for="unidadeMedida" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="origemCarga" class="form-label">Origem</label>
+                    <input asp-for="origemCarga" class="form-control" />
+                    <span asp-validation-for="origemCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="destinoCarga" class="form-label">Destino</label>
+                    <input asp-for="destinoCarga" class="form-control" />
+                    <span asp-validation-for="destinoCarga" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="cnpjEmpresa" class="form-label">CNPJ da empresa</label>
+                    <input asp-for="cnpjEmpresa" class="form-control" placeholder="00.000.000/0000-00" />
+                    <span asp-validation-for="cnpjEmpresa" class="text-danger"></span>
+                </div>
+                <div class="col-12 d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Salvar carga</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

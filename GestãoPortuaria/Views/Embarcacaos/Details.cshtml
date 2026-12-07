@@ -1,0 +1,27 @@
+@model Embarcacao
+
+@{
+    ViewData["Title"] = "Detalhes da embarcação";
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h1>@Model.NomeEmbarcacao</h1>
+        <p class="text-muted">Ficha da embarcação · IMO @Model.numeroIMO</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="BuscarHistoricoAtracacoes" asp-route-numeroImo="@Model.numeroIMO" class="btn btn-outline-secondary">Histórico de atracações</a>
+        <a asp-action="Edit" asp-route-numeroImo="@Model.numeroIMO" class="btn btn-primary">Editar embarcação</a>
+    </div>
+</div>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Número IMO</dt><dd class="col-sm-9">@Model.numeroIMO</dd>
+    <dt class="col-sm-3">Bandeira</dt><dd class="col-sm-9">@Model.bandeira</dd>
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@Model.TipoEmbarcacao</dd>
+    <dt class="col-sm-3">Capacidade de carga</dt><dd class="col-sm-9">@Model.capacidadeCarga.ToString("N2") toneladas</dd>
+    <dt class="col-sm-3">Comprimento</dt><dd class="col-sm-9">@Model.comprimento.ToString("N2") m</dd>
+    <dt class="col-sm-3">Calado</dt><dd class="col-sm-9">@Model.calado.ToString("N2") m</dd>
+    <dt class="col-sm-3">Situação operacional</dt><dd class="col-sm-9"><span class="badge text-bg-secondary">@Model.situacaoOperacional</span></dd>
+</dl>
+<a asp-action="Index" class="btn btn-outline-secondary">Voltar para embarcações</a>

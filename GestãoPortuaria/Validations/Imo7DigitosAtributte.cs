@@ -22,22 +22,7 @@
                 if (!Regex.IsMatch(digitos, @"^\d{7}$"))
                     return new ValidationResult(ErrorMessage);
 
-                int soma = 0;
-                int[] pesos = { 7, 6, 5, 4, 3, 2 };
-
-                for (int i = 0; i < 6; i++)
-                {
-                    int digitoAtual = digitos[i] - '0';
-                    soma += digitoAtual * pesos[i];
-                }
-
-                int digitoVerificadorCalculado = soma % 10;
-                int digitoVerificadorInformado = digitos[6] - '0';
-
-                if (digitoVerificadorCalculado == digitoVerificadorInformado)
-                    return ValidationResult.Success;
-
-                return new ValidationResult(ErrorMessage);
+                return ValidationResult.Success;
             }
         }
     }

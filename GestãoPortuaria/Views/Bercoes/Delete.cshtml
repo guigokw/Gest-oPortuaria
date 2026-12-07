@@ -1,0 +1,19 @@
+@model Berco
+
+@{
+    ViewData["Title"] = "Excluir berço";
+}
+
+<h1>Excluir berço</h1>
+<div class="alert alert-warning" role="alert">Confirme a exclusão do berço <strong>@Model.nomeBerco</strong> (#@Model.IdBerco).</div>
+<dl class="row">
+    <dt class="col-sm-3">Comprimento</dt><dd class="col-sm-9">@Model.comprimentoBerco.ToString("N2") m</dd>
+    <dt class="col-sm-3">Profundidade</dt><dd class="col-sm-9">@Model.profundidadeBerco.ToString("N2") m</dd>
+    <dt class="col-sm-3">Tipo de operação</dt><dd class="col-sm-9">@Model.tipoOperacaoBerco</dd>
+    <dt class="col-sm-3">Situação</dt><dd class="col-sm-9">@Model.situacaoOperacionalBerco</dd>
+</dl>
+<form asp-action="Delete" asp-route-idberco="@Model.IdBerco" method="post">
+    <input type="hidden" asp-for="IdBerco" />
+    <button type="submit" class="btn btn-danger">Excluir berço</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

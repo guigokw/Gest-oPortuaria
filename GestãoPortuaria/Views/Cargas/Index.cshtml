@@ -1,0 +1,107 @@
+@model IEnumerable<Carga>
+
+@{
+    ViewData["Title"] = "Cargas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">Cargas</h1>
+        <p class="text-muted mb-0">Cadastro e acompanhamento das cargas portuárias.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Nova carga</a>
+</div>
+
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="alert alert-success" role="alert">@sucesso</div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+
+<form asp-action="Index" method="get" class="card card-body mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="tipoCarga" class="form-label">Tipo de carga</label>
+            <select id="tipoCarga" name="tipoCarga" class="form-select">
+                <option value="">Todos os tipos</option>
+                @foreach (var tipo in Enum.GetValues<TipoCarga>())
+                {
+                    <option value="@tipo" selected="@(ViewBag.TipoCargaSelecionado == tipo.ToString() ? "selected" : null)">@tipo</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="situacaoCarga" class="form-label">Situação</label>
+            <select id="situacaoCarga" name="situacaoCarga" class="form-select">
+                <option value="">Todas as situações</option>
+                @foreach (var situacao in Enum.GetValues<SituacaoCarga>())
+                {
+                    <option value="@situacao" selected="@(ViewBag.SituacaoCargaSelecionada == situacao.ToString() ? "selected" : null)">@situacao</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input id="apenasComHistorico" name="apenasComHistorico" value="true" type="checkbox" class="form-check-input" checked="@(ViewBag.ApenasComHistorico ? "checked" : null)" />
+                <label for="apenasComHistorico" class="form-check-label">Com operação</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Carga</th>
+                <th>Tipo</th>
+                <th>Peso</th>
+                <th>Quantidade</th>
+                <th>Origem</th>
+                <th>Destino</th>
+                <th>Situação</th>
+                <th>Empresa (CNPJ)</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">Nenhuma carga encontrada para os filtros selecionados.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var carga in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>#@carga.idCarga</strong><br />
+                            <span class="text-muted">@carga.descricaoCarga</span>
+                        </td>
+                        <td>@carga.tipoCarga</td>
+                        <td>@carga.pesoCarga.ToString("N2") t</td>
+                        <td>@carga.quantidadeCarga.ToString("N2") @carga.unidadeMedida</td>
+                        <td>@carga.origemCarga</td>
+                        <td>@carga.destinoCarga</td>
+                        <td><span class="badge text-bg-secondary">@carga.situacaoCarga</span></td>
+                        <td>@carga.cnpjEmpresa</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                            <a asp-action="Edit" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-danger">Excluir</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

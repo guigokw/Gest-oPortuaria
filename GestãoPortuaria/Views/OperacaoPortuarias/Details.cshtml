@@ -1,0 +1,66 @@
+@model GestãoPortuaria.Models.OperacaoPortuaria
+
+@{
+    ViewData["Title"] = "Detalhes da operação portuária";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1>Operação #@Model.idOperacaoPortuaria</h1>
+        <p class="text-muted mb-0">Detalhes da operação portuária realizada</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-idoperacaoportuaria="@Model.idOperacaoPortuaria" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<hr />
+
+<div class="row">
+    <div class="col-lg-8">
+        <dl class="row">
+            <dt class="col-sm-4 fw-bold">Tipo de operação</dt>
+            <dd class="col-sm-8">@Model.tipoOperacaoPortuaria.ToString().Replace("_", " ")</dd>
+
+            <dt class="col-sm-4 fw-bold">Embarcação (IMO)</dt>
+            <dd class="col-sm-8"><strong>@Model.IMOembarcacao</strong></dd>
+
+            <dt class="col-sm-4 fw-bold">ID da atracação</dt>
+            <dd class="col-sm-8">#@Model.idAtracacao</dd>
+
+            <dt class="col-sm-4 fw-bold">ID da carga</dt>
+            <dd class="col-sm-8">#@Model.idCarga</dd>
+
+            <dt class="col-sm-4 fw-bold">CPF do funcionário</dt>
+            <dd class="col-sm-8">@Model.CpfFuncionario</dd>
+
+            <dt class="col-sm-4 fw-bold">Início da operação</dt>
+            <dd class="col-sm-8">@Model.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4 fw-bold">Fim da operação</dt>
+            <dd class="col-sm-8">@(Model.dataHoraFimOperacao?.ToString("dd/MM/yyyy HH:mm") ?? "Não finalizada")</dd>
+
+            <dt class="col-sm-4 fw-bold">Situação</dt>
+            <dd class="col-sm-8">
+                @{
+                    var badgeClass = Model.situacaoOperacaoPortuaria switch
+                    {
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Planejada => "text-bg-info",
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.AguardandoInicio => "text-bg-secondary",
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.EmAndamento => "text-bg-warning",
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Paralisada => "text-bg-warning",
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Concluida => "text-bg-success",
+                        GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Cancelada => "text-bg-danger",
+                        _ => "text-bg-secondary"
+                    };
+                }
+                <span class="badge @badgeClass">@Model.situacaoOperacaoPortuaria.ToString()</span>
+            </dd>
+        </dl>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+@model IEnumerable<Berco>
+
+@{
+    ViewData["Title"] = "Berços";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">Berços</h1>
+        <p class="text-muted mb-0">Cadastro e disponibilidade dos berços portuários.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Novo berço</a>
+</div>
+
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="alert alert-success" role="alert">@sucesso</div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Berço</th>
+                <th>Comprimento</th>
+                <th>Profundidade</th>
+                <th>Calado máximo</th>
+                <th>Tipo de operação</th>
+                <th>Situação</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Nenhum berço cadastrado.</td></tr>
+            }
+            else
+            {
+                @foreach (var berco in Model)
+                {
+                    <tr>
+                        <td><strong>@berco.nomeBerco</strong> <span class="text-muted">#@berco.IdBerco</span></td>
+                        <td>@berco.comprimentoBerco.ToString("N2") m</td>
+                        <td>@berco.profundidadeBerco.ToString("N2") m</td>
+                        <td>@berco.caladoMaximoPermitido.ToString("N2") m</td>
+                        <td>@berco.tipoOperacaoBerco</td>
+                        <td><span class="badge text-bg-secondary">@berco.situacaoOperacionalBerco</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-idberco="@berco.IdBerco" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                            <a asp-action="Edit" asp-route-idberco="@berco.IdBerco" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-idberco="@berco.IdBerco" class="btn btn-sm btn-outline-danger">Excluir</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

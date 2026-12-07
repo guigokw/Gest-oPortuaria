@@ -121,6 +121,9 @@ namespace GestãoPortuaria.Migrations
                     b.Property<decimal>("quantidadeCarga")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("situacaoCarga")
+                        .HasColumnType("int");
+
                     b.Property<int>("tipoCarga")
                         .HasColumnType("int");
 

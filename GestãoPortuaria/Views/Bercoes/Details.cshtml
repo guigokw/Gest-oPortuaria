@@ -1,0 +1,26 @@
+@model Berco
+
+@{
+    ViewData["Title"] = "Detalhes do berço";
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h1>@Model.nomeBerco</h1>
+        <p class="text-muted">Detalhes do berço #@Model.IdBerco</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ConsultarHistoricoUtilizacao" asp-route-idberco="@Model.IdBerco" class="btn btn-outline-secondary">Histórico de utilização</a>
+        <a asp-action="Edit" asp-route-idberco="@Model.IdBerco" class="btn btn-primary">Editar berço</a>
+    </div>
+</div>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Nome</dt><dd class="col-sm-9">@Model.nomeBerco</dd>
+    <dt class="col-sm-3">Comprimento</dt><dd class="col-sm-9">@Model.comprimentoBerco.ToString("N2") m</dd>
+    <dt class="col-sm-3">Profundidade</dt><dd class="col-sm-9">@Model.profundidadeBerco.ToString("N2") m</dd>
+    <dt class="col-sm-3">Calado máximo permitido</dt><dd class="col-sm-9">@Model.caladoMaximoPermitido.ToString("N2") m</dd>
+    <dt class="col-sm-3">Tipo de operação</dt><dd class="col-sm-9">@Model.tipoOperacaoBerco</dd>
+    <dt class="col-sm-3">Situação operacional</dt><dd class="col-sm-9"><span class="badge text-bg-secondary">@Model.situacaoOperacionalBerco</span></dd>
+</dl>
+<a asp-action="Index" class="btn btn-outline-secondary">Voltar para berços</a>

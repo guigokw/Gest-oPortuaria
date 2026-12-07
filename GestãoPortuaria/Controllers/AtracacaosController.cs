@@ -53,7 +53,8 @@ namespace GestãoPortuaria.Controllers
             if (ModelState.IsValid)
             {
                 await _atracacaoService.AgendarAtracacaoAsync(atracacao);
-                return RedirectToAction(nameof(ConsultarProgramacaoFutura));
+                TempData["Sucesso"] = "Atracação agendada com sucesso.";
+                return RedirectToAction(nameof(Index));
             }
             return View(atracacao);
         }
@@ -154,21 +155,21 @@ namespace GestãoPortuaria.Controllers
         public async Task<IActionResult> ConsultarAtracoesAtuais()
         {
             var atuais = await _atracacaoService.ConsultarAtracoesAtuaisAsync();
-            return View(atuais);
+            return View(nameof(Index), atuais);
         }
 
         // Funcionalidade: Consultar programação futura
         public async Task<IActionResult> ConsultarProgramacaoFutura()
         {
             var futuras = await _atracacaoService.ConsultarProgramacaoFuturaAsync();
-            return View(futuras);
+            return View(nameof(Index), futuras);
         }
 
         // Funcionalidade: Consultar histórico
         public async Task<IActionResult> ConsultarHistorico()
         {
             var historico = await _atracacaoService.ConsultarHistoricoAsync();
-            return View(historico);
+            return View(nameof(Index), historico);
         }
     }
 }

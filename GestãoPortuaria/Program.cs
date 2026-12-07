@@ -20,7 +20,8 @@ builder.Services.AddScoped<BercoService>();
 builder.Services.AddScoped<IEmbarcacaoRepository, EmbarcacaoRepository>();
 builder.Services.AddScoped<EmbarcacaoService>();
 
-
+builder.Services.AddScoped<ICargaRepository, CargaRepository>();
+builder.Services.AddScoped<CargaService>();
 
 var app = builder.Build();
 
