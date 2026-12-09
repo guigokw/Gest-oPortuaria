@@ -173,6 +173,34 @@ namespace GestãoPortuaria.Migrations
                     b.ToTable("Embarcacao");
                 });
 
+            modelBuilder.Entity("GestãoPortuaria.Models.Funcionario", b =>
+                {
+                    b.Property<string>("CPF")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("CargoFuncionario")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmailFuncionario")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NomeFuncionario")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SituacaoFuncionario")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("dataContratacao")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("CPF");
+
+                    b.ToTable("Funcionario");
+                });
+
             modelBuilder.Entity("GestãoPortuaria.Models.OperacaoPortuaria", b =>
                 {
                     b.Property<int>("idOperacaoPortuaria")

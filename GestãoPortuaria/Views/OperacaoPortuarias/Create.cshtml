@@ -4,8 +4,13 @@
     ViewData["Title"] = "Nova operação portuária";
 }
 
-<h1>Nova operação portuária</h1>
-<p class="text-muted">Registre uma nova operação portuária com os dados de embarcação, carga e funcionário.</p>
+<div class="mb-3">
+    <h1 class="mb-1">Nova operação portuária</h1>
+    <p class="text-muted mb-0">Registre uma operação vinculada a uma embarcação atracada, uma carga e um funcionário.</p>
+</div>
+<div class="alert alert-info" role="alert">
+    A operação será criada como aguardando início. Use a ação <strong>Iniciar</strong> na listagem para registrar o início efetivo.
+</div>
 <hr />
 <div class="row">
     <div class="col-lg-8">
@@ -18,14 +23,6 @@
                         <option value="">Selecione...</option>
                     </select>
                     <span asp-validation-for="tipoOperacaoPortuaria" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="situacaoOperacaoPortuaria" class="form-label">Situação</label>
-                    <select asp-for="situacaoOperacaoPortuaria" asp-items="Html.GetEnumSelectList<GestãoPortuaria.Enum.SituacaoOperacaoPortuaria>()" class="form-select">
-                        <option value="">Selecione...</option>
-                    </select>
-                    <span asp-validation-for="situacaoOperacaoPortuaria" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">

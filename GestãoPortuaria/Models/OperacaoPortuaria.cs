@@ -30,7 +30,6 @@ namespace GestãoPortuaria.Models
         [Required(ErrorMessage = "A data e hora de término da operação são obrigatórias.")]
         public DateTimeOffset? dataHoraFimOperacao { get; set; }
 
-        [Required(ErrorMessage = "A quantidade de carga movimentada é obrigatória.")]
         public SituacaoOperacaoPortuaria situacaoOperacaoPortuaria { get; set; }
 
     }

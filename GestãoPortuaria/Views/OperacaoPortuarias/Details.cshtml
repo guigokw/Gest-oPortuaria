@@ -40,7 +40,7 @@
             <dd class="col-sm-8">@Model.CpfFuncionario</dd>
 
             <dt class="col-sm-4 fw-bold">Início da operação</dt>
-            <dd class="col-sm-8">@Model.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm")</dd>
+            <dd class="col-sm-8">@(Model.dataHoraInicioOperacao == default ? "Aguardando início" : Model.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm"))</dd>
 
             <dt class="col-sm-4 fw-bold">Fim da operação</dt>
             <dd class="col-sm-8">@(Model.dataHoraFimOperacao?.ToString("dd/MM/yyyy HH:mm") ?? "Não finalizada")</dd>

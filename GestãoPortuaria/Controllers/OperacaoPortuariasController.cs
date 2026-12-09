@@ -1,150 +1,209 @@
-
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
+using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Mvc;
 
-public class OperacaoPortuariasController : Controller
+namespace GestãoPortuaria.Controllers
 {
-    private readonly PortoDbContext _context;
-
-    public OperacaoPortuariasController(PortoDbContext context)
+    public class OperacaoPortuariasController : Controller
     {
-        _context = context;
-    }
+        private readonly OperacaoPortuariaService _operacaoPortuariaService;
 
-    // GET: OPERACAOPORTUARIAS
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.OperacaoPortuaria.ToListAsync());
-    }
-
-    // GET: OPERACAOPORTUARIAS/Details/5
-    public async Task<IActionResult> Details(int? idoperacaoportuaria)
-    {
-        if (idoperacaoportuaria == null)
+        public OperacaoPortuariasController(OperacaoPortuariaService operacaoPortuariaService)
         {
-            return NotFound();
+            _operacaoPortuariaService = operacaoPortuariaService;
         }
 
-        var operacaoportuaria = await _context.OperacaoPortuaria
-            .FirstOrDefaultAsync(m => m.idOperacaoPortuaria == idoperacaoportuaria);
-        if (operacaoportuaria == null)
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            var operacoes = await _operacaoPortuariaService.Index();
+            return View(operacoes);
         }
 
-        return View(operacaoportuaria);
-    }
-
-    // GET: OPERACAOPORTUARIAS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: OPERACAOPORTUARIAS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("idOperacaoPortuaria,tipoOperacaoPortuaria,IMOembarcacao,idAtracacao,idCarga,CpfFuncionario,dataHoraInicioOperacao,dataHoraFimOperacao,situacaoOperacaoPortuaria")] OperacaoPortuaria operacaoportuaria)
-    {
-        if (ModelState.IsValid)
+        public async Task<IActionResult> Details(int? idoperacaoportuaria)
         {
-            _context.Add(operacaoportuaria);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(operacaoportuaria);
-    }
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
 
-    // GET: OPERACAOPORTUARIAS/Edit/5
-    public async Task<IActionResult> Edit(int? idoperacaoportuaria)
-    {
-        if (idoperacaoportuaria == null)
-        {
-            return NotFound();
+            var operacaoPortuaria = await _operacaoPortuariaService.BuscarPelaIdAsync(idoperacaoportuaria.Value);
+            return operacaoPortuaria == null ? NotFound() : View(operacaoPortuaria);
         }
 
-        var operacaoportuaria = await _context.OperacaoPortuaria.FindAsync(idoperacaoportuaria);
-        if (operacaoportuaria == null)
+        public IActionResult Create()
         {
-            return NotFound();
-        }
-        return View(operacaoportuaria);
-    }
-
-    // POST: OPERACAOPORTUARIAS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? idoperacaoportuaria, [Bind("idOperacaoPortuaria,tipoOperacaoPortuaria,IMOembarcacao,idAtracacao,idCarga,CpfFuncionario,dataHoraInicioOperacao,dataHoraFimOperacao,situacaoOperacaoPortuaria")] OperacaoPortuaria operacaoportuaria)
-    {
-        if (idoperacaoportuaria != operacaoportuaria.idOperacaoPortuaria)
-        {
-            return NotFound();
+            return View();
         }
 
-        if (ModelState.IsValid)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("idOperacaoPortuaria,tipoOperacaoPortuaria,IMOembarcacao,idAtracacao,idCarga,CpfFuncionario,dataHoraInicioOperacao,dataHoraFimOperacao,situacaoOperacaoPortuaria")] OperacaoPortuaria operacaoPortuaria)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(operacaoPortuaria);
+            }
+
             try
             {
-                _context.Update(operacaoportuaria);
-                await _context.SaveChangesAsync();
+                await _operacaoPortuariaService.AdicionarOperacaoPortuariaAsync(operacaoPortuaria);
             }
-            catch (DbUpdateConcurrencyException)
+            catch (ArgumentException exception)
             {
-                if (!OperacaoPortuariaExists(operacaoportuaria.idOperacaoPortuaria))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                ModelState.AddModelError(string.Empty, exception.Message);
+                return View(operacaoPortuaria);
             }
+            catch (InvalidOperationException exception)
+            {
+                ModelState.AddModelError(string.Empty, exception.Message);
+                return View(operacaoPortuaria);
+            }
+
+            TempData["Sucesso"] = "Operação portuária registrada com sucesso.";
             return RedirectToAction(nameof(Index));
         }
-        return View(operacaoportuaria);
-    }
 
-    // GET: OPERACAOPORTUARIAS/Delete/5
-    public async Task<IActionResult> Delete(int? idoperacaoportuaria)
-    {
-        if (idoperacaoportuaria == null)
+        public async Task<IActionResult> Edit(int? idoperacaoportuaria)
         {
-            return NotFound();
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
+
+            var operacaoPortuaria = await _operacaoPortuariaService.BuscarPelaIdAsync(idoperacaoportuaria.Value);
+            return operacaoPortuaria == null ? NotFound() : View(operacaoPortuaria);
         }
 
-        var operacaoportuaria = await _context.OperacaoPortuaria
-            .FirstOrDefaultAsync(m => m.idOperacaoPortuaria == idoperacaoportuaria);
-        if (operacaoportuaria == null)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int? idoperacaoportuaria, [Bind("idOperacaoPortuaria,tipoOperacaoPortuaria,IMOembarcacao,idAtracacao,idCarga,CpfFuncionario,dataHoraInicioOperacao,dataHoraFimOperacao,situacaoOperacaoPortuaria")] OperacaoPortuaria operacaoPortuaria)
         {
-            return NotFound();
+            if (idoperacaoportuaria != operacaoPortuaria.idOperacaoPortuaria)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(operacaoPortuaria);
+            }
+
+            if (!await _operacaoPortuariaService.AtualizarOperacaoPortuariaAsync(operacaoPortuaria))
+            {
+                return NotFound();
+            }
+
+            TempData["Sucesso"] = "Operação portuária atualizada com sucesso.";
+            return RedirectToAction(nameof(Index));
         }
 
-        return View(operacaoportuaria);
-    }
-
-    // POST: OPERACAOPORTUARIAS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idoperacaoportuaria)
-    {
-        var operacaoportuaria = await _context.OperacaoPortuaria.FindAsync(idoperacaoportuaria);
-        if (operacaoportuaria != null)
+        public async Task<IActionResult> Delete(int? idoperacaoportuaria)
         {
-            _context.OperacaoPortuaria.Remove(operacaoportuaria);
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
+
+            var operacaoPortuaria = await _operacaoPortuariaService.BuscarPelaIdAsync(idoperacaoportuaria.Value);
+            return operacaoPortuaria == null ? NotFound() : View(operacaoPortuaria);
         }
 
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int? idoperacaoportuaria)
+        {
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
 
-    private bool OperacaoPortuariaExists(int? idoperacaoportuaria)
-    {
-        return _context.OperacaoPortuaria.Any(e => e.idOperacaoPortuaria == idoperacaoportuaria);
+            try
+            {
+                await _operacaoPortuariaService.RemoverOperacaoPortuariaAsync(idoperacaoportuaria.Value);
+            }
+            catch (ArgumentException)
+            {
+                return NotFound();
+            }
+
+            TempData["Sucesso"] = "Operação portuária removida com sucesso.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> ConsultarHistorico()
+        {
+            var operacoes = await _operacaoPortuariaService.ConsultarHistorico();
+            return View(nameof(Index), operacoes);
+        }
+
+        public async Task<IActionResult> AcompanharOperacoesEmAndamento()
+        {
+            var operacoes = await _operacaoPortuariaService.AcompanharOperacoesEmAndamento();
+            return View(nameof(Index), operacoes);
+        }
+
+        public async Task<IActionResult> ConsultarProdutividade(DateTimeOffset dataInicio, DateTimeOffset dataFim)
+        {
+            if (dataFim < dataInicio)
+            {
+                TempData["Erro"] = "A data final deve ser posterior ou igual à data inicial.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var operacoes = await _operacaoPortuariaService.ConsultarProdutividade(dataInicio, dataFim);
+            return View(nameof(Index), operacoes);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> IniciarOperacao(int? idoperacaoportuaria)
+        {
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                await _operacaoPortuariaService.IniciarOperacoes(idoperacaoportuaria.Value, DateTimeOffset.Now);
+                TempData["Sucesso"] = "Operação portuária iniciada com sucesso.";
+            }
+            catch (ArgumentException exception)
+            {
+                TempData["Erro"] = exception.Message;
+            }
+            catch (InvalidOperationException exception)
+            {
+                TempData["Erro"] = exception.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> FinalizarOperacao(int? idoperacaoportuaria)
+        {
+            if (idoperacaoportuaria == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                await _operacaoPortuariaService.FinalizarOperacaoPortuaria(idoperacaoportuaria.Value, DateTimeOffset.Now);
+                TempData["Sucesso"] = "Operação portuária finalizada com sucesso.";
+            }
+            catch (ArgumentException exception)
+            {
+                TempData["Erro"] = exception.Message;
+            }
+            catch (InvalidOperationException exception)
+            {
+                TempData["Erro"] = exception.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

@@ -6,6 +6,8 @@ namespace GestãoPortuaria.Data
     public class PortoDbContext : DbContext
     {
 
+        public DbSet<GestãoPortuaria.Models.Funcionario> Funcionario { get; set; } = default!;
+
         public PortoDbContext(DbContextOptions<PortoDbContext> options) : base(options)
         {
         }

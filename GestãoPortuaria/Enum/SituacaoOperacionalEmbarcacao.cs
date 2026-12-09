@@ -10,6 +10,8 @@
         em_espera,
         manutencao,
         emergencia,
-        inativa
+        inativa,
+
+        EmOperacao
     }
 }

@@ -7,25 +7,42 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h1 class="mb-1">Operações portuárias</h1>
-        <p class="text-muted mb-0">Registro e acompanhamento de operações no porto.</p>
+        <p class="text-muted mb-0">Registro e acompanhamento das operações no porto.</p>
     </div>
     <a asp-action="Create" class="btn btn-primary">Nova operação</a>
 </div>
 
 @if (TempData["Sucesso"] is string sucesso)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @sucesso
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
-    </div>
+    <div class="alert alert-success" role="alert">@sucesso</div>
 }
 @if (TempData["Erro"] is string erro)
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @erro
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
-    </div>
+    <div class="alert alert-danger" role="alert">@erro</div>
 }
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">Todas</a>
+    <a asp-action="AcompanharOperacoesEmAndamento" class="btn btn-outline-warning">Em andamento</a>
+    <a asp-action="ConsultarHistorico" class="btn btn-outline-success">Histórico</a>
+</div>
+
+<form asp-action="ConsultarProdutividade" method="get" class="card card-body mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="dataInicio" class="form-label">Início do período</label>
+            <input id="dataInicio" name="dataInicio" type="datetime-local" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label for="dataFim" class="form-label">Fim do período</label>
+            <input id="dataFim" name="dataFim" type="datetime-local" class="form-control" required />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Consultar produtividade</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+        </div>
+    </div>
+</form>
 
 <div class="table-responsive">
     <table class="table table-striped table-hover align-middle">
@@ -59,7 +76,7 @@
                     <td>#@item.idAtracacao</td>
                     <td>#@item.idCarga</td>
                     <td>@item.CpfFuncionario</td>
-                    <td>@item.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(item.dataHoraInicioOperacao == default ? "—" : item.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm"))</td>
                     <td>@(item.dataHoraFimOperacao?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
                     <td>
                         @{
@@ -77,10 +94,22 @@
                         <span class="badge @badgeClass">@item.situacaoOperacaoPortuaria.ToString()</span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a asp-action="Details" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-secondary">Detalhes</a>
-                            <a asp-action="Edit" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-primary">Editar</a>
-                            <a asp-action="Delete" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-outline-danger">Excluir</a>
+                        <div class="d-flex justify-content-end flex-wrap gap-1">
+                            <a asp-action="Details" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                            @if (item.situacaoOperacaoPortuaria == GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.AguardandoInicio)
+                            {
+                                <form asp-action="IniciarOperacao" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Iniciar</button>
+                                </form>
+                            }
+                            @if (item.situacaoOperacaoPortuaria == GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.EmAndamento)
+                            {
+                                <form asp-action="FinalizarOperacao" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Finalizar</button>
+                                </form>
+                            }
+                            <a asp-action="Edit" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a asp-action="Delete" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-sm btn-outline-danger">Excluir</a>
                         </div>
                     </td>
                 </tr>

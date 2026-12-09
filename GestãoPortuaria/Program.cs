@@ -23,6 +23,9 @@ builder.Services.AddScoped<EmbarcacaoService>();
 builder.Services.AddScoped<ICargaRepository, CargaRepository>();
 builder.Services.AddScoped<CargaService>();
 
+builder.Services.AddScoped<IOperacaoPortuariaRepository, OperacaoPortuariaRepository>();
+builder.Services.AddScoped<OperacaoPortuariaService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

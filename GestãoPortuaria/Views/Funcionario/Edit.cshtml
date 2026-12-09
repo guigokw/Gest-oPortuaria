@@ -1,0 +1,54 @@
+@model GestãoPortuaria.Models.Funcionario
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Funcionario</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="CPF" />
+            <div class="form-group">
+                <label asp-for="NomeFuncionario" class="control-label"></label>
+                <input asp-for="NomeFuncionario" class="form-control" />
+                <span asp-validation-for="NomeFuncionario" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EmailFuncionario" class="control-label"></label>
+                <input asp-for="EmailFuncionario" class="form-control" />
+                <span asp-validation-for="EmailFuncionario" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CargoFuncionario" class="control-label"></label>
+                <input asp-for="CargoFuncionario" class="form-control" />
+                <span asp-validation-for="CargoFuncionario" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="dataContratacao" class="control-label"></label>
+                <input asp-for="dataContratacao" class="form-control" />
+                <span asp-validation-for="dataContratacao" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SituacaoFuncionario" class="control-label"></label>
+                <input asp-for="SituacaoFuncionario" class="form-control" />
+                <span asp-validation-for="SituacaoFuncionario" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
