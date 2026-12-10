@@ -1,0 +1,29 @@
+@model Empresa
+@{ ViewData["Title"] = "Detalhes da empresa"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div><h1>@Model.RazaoSocial</h1><p class="text-muted">Ficha da empresa · CNPJ @Model.CNPJ</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ConsultarCargasPorEmpresa" asp-route-cnpj="@Model.CNPJ" class="btn btn-outline-secondary">Cargas</a>
+        <a asp-action="ConsultarOperacoesRelacionadas" asp-route-cnpj="@Model.CNPJ" class="btn btn-outline-secondary">Operações</a>
+        <a asp-action="Edit" asp-route-cnpj="@Model.CNPJ" class="btn btn-primary">Editar empresa</a>
+    </div>
+</div>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">CNPJ</dt><dd class="col-sm-9">@Model.CNPJ</dd>
+    <dt class="col-sm-3">Nome fantasia</dt><dd class="col-sm-9">@Model.NomeFantasia</dd>
+    <dt class="col-sm-3">Endereço</dt><dd class="col-sm-9">@Model.EnderecoEmpresa</dd>
+    <dt class="col-sm-3">Telefone</dt><dd class="col-sm-9">@Model.TelefoneEmpresa</dd>
+    <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">@Model.EmailEmpresa</dd>
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@Model.TipoEmpresa.ToString().Replace("_", " ")</dd>
+    <dt class="col-sm-3">Situação cadastral</dt><dd class="col-sm-9"><span class="badge text-bg-secondary">@Model.SituacaoCadastral</span></dd>
+</dl>
+<div class="d-flex gap-2">
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar para empresas</a>
+    @if (Model.SituacaoCadastral != SituacaoCadastralEmpresa.Inapta)
+    {
+        <form asp-action="InativarEmpresa" asp-route-cnpj="@Model.CNPJ" method="post">
+            <button type="submit" class="btn btn-outline-warning" onclick="return confirm('Inativar esta empresa?');">Inativar empresa</button>
+        </form>
+    }
+</div>

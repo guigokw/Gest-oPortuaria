@@ -17,7 +17,7 @@ namespace GestãoPortuaria.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -171,6 +171,45 @@ namespace GestãoPortuaria.Migrations
                         .IsUnique();
 
                     b.ToTable("Embarcacao");
+                });
+
+            modelBuilder.Entity("GestãoPortuaria.Models.Empresa", b =>
+                {
+                    b.Property<string>("CNPJ")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("EmailEmpresa")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EnderecoEmpresa")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NomeFantasia")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RazaoSocial")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SituacaoCadastral")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TelefoneEmpresa")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TipoEmpresa")
+                        .HasColumnType("int");
+
+                    b.HasKey("CNPJ");
+
+                    b.ToTable("Empresa");
                 });
 
             modelBuilder.Entity("GestãoPortuaria.Models.Funcionario", b =>

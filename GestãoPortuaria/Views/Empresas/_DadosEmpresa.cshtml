@@ -1,0 +1,36 @@
+@model Empresa
+<div class="col-md-6">
+    <label asp-for="RazaoSocial" class="form-label">Razão social</label>
+    <input asp-for="RazaoSocial" class="form-control" />
+    <span asp-validation-for="RazaoSocial" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="NomeFantasia" class="form-label">Nome fantasia</label>
+    <input asp-for="NomeFantasia" class="form-control" />
+    <span asp-validation-for="NomeFantasia" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="EnderecoEmpresa" class="form-label">Endereço</label>
+    <input asp-for="EnderecoEmpresa" class="form-control" />
+    <span asp-validation-for="EnderecoEmpresa" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="TelefoneEmpresa" class="form-label">Telefone</label>
+    <input asp-for="TelefoneEmpresa" class="form-control" />
+    <span asp-validation-for="TelefoneEmpresa" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="EmailEmpresa" class="form-label">E-mail</label>
+    <input asp-for="EmailEmpresa" class="form-control" />
+    <span asp-validation-for="EmailEmpresa" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="TipoEmpresa" class="form-label">Tipo de empresa</label>
+    <select asp-for="TipoEmpresa" asp-items="Html.GetEnumSelectList<TipoEmpresa>()" class="form-select"></select>
+    <span asp-validation-for="TipoEmpresa" class="text-danger"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="SituacaoCadastral" class="form-label">Situação cadastral</label>
+    <select asp-for="SituacaoCadastral" asp-items="Html.GetEnumSelectList<SituacaoCadastralEmpresa>()" class="form-select"></select>
+    <span asp-validation-for="SituacaoCadastral" class="text-danger"></span>
+</div>

@@ -1,0 +1,27 @@
+@model IEnumerable<OperacaoPortuaria>
+@{ ViewData["Title"] = "Operações da empresa"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1>Operações da empresa</h1><p class="text-muted mb-0">CNPJ @ViewData["CNPJ"]</p></div>
+    <a asp-action="Details" asp-route-cnpj="@ViewData["CNPJ"]" class="btn btn-outline-secondary">Voltar para empresa</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead><tr><th>Operação</th><th>Tipo</th><th>Embarcação</th><th>Carga</th><th>Início</th><th>Fim</th><th>Situação</th><th></th></tr></thead>
+        <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8" class="text-center text-muted py-4">Nenhuma operação relacionada a esta empresa.</td></tr>
+        }
+        @foreach (var operacao in Model)
+        {
+            <tr>
+                <td><strong>#@operacao.idOperacaoPortuaria</strong></td>
+                <td>@operacao.tipoOperacaoPortuaria.ToString().Replace("_", " ")</td><td>@operacao.IMOembarcacao</td><td>#@operacao.idCarga</td>
+                <td>@(operacao.dataHoraInicioOperacao == default ? "—" : operacao.dataHoraInicioOperacao.ToString("dd/MM/yyyy HH:mm"))</td>
+                <td>@(operacao.dataHoraFimOperacao?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td><td>@operacao.situacaoOperacaoPortuaria</td>
+                <td><a asp-controller="OperacaoPortuarias" asp-action="Details" asp-route-idoperacaoportuaria="@operacao.idOperacaoPortuaria" class="btn btn-sm btn-outline-secondary">Detalhes</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,20 @@
+@model Empresa
+@{ ViewData["Title"] = "Editar empresa"; }
+<h1>Editar empresa</h1>
+<p class="text-muted">Atualize os dados de <strong>@Model.RazaoSocial</strong>.</p>
+<hr />
+<div class="row"><div class="col-lg-8">
+    <form asp-action="Edit" asp-route-cnpj="@Model.CNPJ" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="CNPJ" />
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">CNPJ</label><input value="@Model.CNPJ" class="form-control" readonly /></div>
+            <partial name="_DadosEmpresa" model="Model" />
+            <div class="col-12 d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

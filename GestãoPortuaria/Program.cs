@@ -20,6 +20,9 @@ builder.Services.AddScoped<BercoService>();
 builder.Services.AddScoped<IEmbarcacaoRepository, EmbarcacaoRepository>();
 builder.Services.AddScoped<EmbarcacaoService>();
 
+builder.Services.AddScoped<IEmpresaRepository, EmpresaRepository>();
+builder.Services.AddScoped<EmpresaService>();
+
 builder.Services.AddScoped<ICargaRepository, CargaRepository>();
 builder.Services.AddScoped<CargaService>();
 
