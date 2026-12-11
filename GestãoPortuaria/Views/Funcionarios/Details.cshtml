@@ -1,0 +1,28 @@
+@model Funcionario
+
+@{
+    ViewData["Title"] = "Detalhes do funcionário";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h1 class="mb-1">@Model.NomeFuncionario</h1>
+        <p class="text-muted mb-0">Detalhes cadastrais do funcionário.</p>
+    </div>
+    <a asp-action="Edit" asp-route-cpf="@Model.CPF" class="btn btn-outline-primary">Editar</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">CPF</dt>
+    <dd class="col-sm-9">@Model.CPF</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.EmailFuncionario</dd>
+    <dt class="col-sm-3">Cargo</dt>
+    <dd class="col-sm-9">@Model.CargoFuncionario.ToString().Replace("_", " ")</dd>
+    <dt class="col-sm-3">Data de contratação</dt>
+    <dd class="col-sm-9">@Model.dataContratacao.ToString("dd/MM/yyyy")</dd>
+    <dt class="col-sm-3">Situação</dt>
+    <dd class="col-sm-9">@Model.SituacaoFuncionario</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>

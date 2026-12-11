@@ -1,22 +1,23 @@
 
+using GestãoPortuaria.Enum;
+using GestãoPortuaria.Models;
+using GestãoPortuaria.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GestãoPortuaria.Models;
-using GestãoPortuaria.Data;
 
 public class FuncionariosController : Controller
 {
-    private readonly PortoDbContext _context;
+    private readonly FuncionarioService _funcionarioService;
 
-    public FuncionariosController(PortoDbContext context)
+    public FuncionariosController(FuncionarioService funcionarioService)
     {
-        _context = context;
+        _funcionarioService = funcionarioService;
     }
 
     // GET: FUNCIONARIOS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Funcionario.ToListAsync());
+        return View(await _funcionarioService.ListarFuncionariosAsync());
     }
 
     // GET: FUNCIONARIOS/Details/5
@@ -27,8 +28,7 @@ public class FuncionariosController : Controller
             return NotFound();
         }
 
-        var funcionario = await _context.Funcionario
-            .FirstOrDefaultAsync(m => m.CPF == cpf);
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
         if (funcionario == null)
         {
             return NotFound();
@@ -50,13 +50,19 @@ public class FuncionariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("CPF,NomeFuncionario,EmailFuncionario,CargoFuncionario,dataContratacao,SituacaoFuncionario")] Funcionario funcionario)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            _context.Add(funcionario);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return View(funcionario);
         }
-        return View(funcionario);
+
+        if (!await _funcionarioService.AdicionarFuncionarioAsync(funcionario))
+        {
+            ModelState.AddModelError(nameof(funcionario.CPF), "Já existe um funcionário cadastrado com este CPF.");
+            return View(funcionario);
+        }
+
+        TempData["Sucesso"] = "Funcionário cadastrado com sucesso.";
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: FUNCIONARIOS/Edit/5
@@ -67,7 +73,7 @@ public class FuncionariosController : Controller
             return NotFound();
         }
 
-        var funcionario = await _context.Funcionario.FindAsync(cpf);
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
         if (funcionario == null)
         {
             return NotFound();
@@ -87,27 +93,37 @@ public class FuncionariosController : Controller
             return NotFound();
         }
 
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
+            return View(funcionario);
+        }
+
+        try
+        {
+            var (sucesso, mensagem) = await _funcionarioService.AtualizarFuncionarioAsync(funcionario);
+            if (!sucesso)
             {
-                _context.Update(funcionario);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!FuncionarioExists(funcionario.CPF))
+                if (mensagem == "Funcionário não encontrado.")
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+
+                ModelState.AddModelError(string.Empty, mensagem);
+                return View(funcionario);
             }
-            return RedirectToAction(nameof(Index));
         }
-        return View(funcionario);
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!await _funcionarioService.FuncionarioExisteAsync(funcionario.CPF))
+            {
+                return NotFound();
+            }
+
+            throw;
+        }
+
+        TempData["Sucesso"] = "Funcionário atualizado com sucesso.";
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: FUNCIONARIOS/Delete/5
@@ -118,8 +134,7 @@ public class FuncionariosController : Controller
             return NotFound();
         }
 
-        var funcionario = await _context.Funcionario
-            .FirstOrDefaultAsync(m => m.CPF == cpf);
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
         if (funcionario == null)
         {
             return NotFound();
@@ -133,18 +148,114 @@ public class FuncionariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(string? cpf)
     {
-        var funcionario = await _context.Funcionario.FindAsync(cpf);
-        if (funcionario != null)
+        if (string.IsNullOrWhiteSpace(cpf))
         {
-            _context.Funcionario.Remove(funcionario);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
+        if (funcionario == null)
+        {
+            return NotFound();
+        }
+
+        if (!await _funcionarioService.RemoverFuncionarioAsync(cpf))
+        {
+            TempData["Erro"] = "Não é possível excluir este funcionário porque há operações portuárias vinculadas a ele.";
+        }
+        else
+        {
+            TempData["Sucesso"] = "Funcionário excluído com sucesso.";
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
-    private bool FuncionarioExists(string? cpf)
+    public async Task<IActionResult> HistoricoOperacoes(string? cpf)
     {
-        return _context.Funcionario.Any(e => e.CPF == cpf);
+        if (cpf == null)
+        {
+            return NotFound();
+        }
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
+        if (funcionario == null)
+        {
+            return NotFound();
+        }
+        var historicoOperacoes = await _funcionarioService.ConsultarHistoricoOperacoesPorFuncionarioAsync(cpf);
+        ViewBag.Titulo = "Histórico de operações";
+        ViewBag.Descricao = $"Operações concluídas de {funcionario.NomeFuncionario} ({funcionario.CPF}).";
+        return View("Operacoes", historicoOperacoes);
     }
+
+    public async Task<IActionResult> OperacoesSobResponsabilidade(string? cpf)
+    {
+        if (cpf == null)
+        {
+            return NotFound();
+        }
+        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
+        if (funcionario == null)
+        {
+            return NotFound();
+        }
+        var operacoesSobResponsabilidade = await _funcionarioService.ConsultarOperacoesSobResponsabilidadeAsync(cpf);
+        ViewBag.Titulo = "Operações sob responsabilidade";
+        ViewBag.Descricao = $"Operações em andamento de {funcionario.NomeFuncionario} ({funcionario.CPF}).";
+        return View("Operacoes", operacoesSobResponsabilidade);
+    }
+
+    public async Task<IActionResult> ConsultarPorCargo(string? cargo)
+    {
+        if (!Enum.TryParse(cargo, true, out CargoFuncionario cargoFuncionario) || !Enum.IsDefined(cargoFuncionario))
+        {
+            return BadRequest("O cargo informado não é válido.");
+        }
+
+        var funcionarios = await _funcionarioService.ConsultarFuncionariosPorCargoAsync(cargoFuncionario);
+        ViewBag.Cargo = cargoFuncionario;
+        return View("Index", funcionarios);
+    }
+
+    public async Task<IActionResult> ConsultarOperacoesSobResponsabilidade(string? cargo)
+    {
+        if (!Enum.TryParse(cargo, true, out CargoFuncionario cargoFuncionario) || !Enum.IsDefined(cargoFuncionario))
+        {
+            return BadRequest("O cargo informado não é válido.");
+        }
+
+        var funcionarios = await _funcionarioService.ConsultarFuncionariosPorCargoAsync(cargoFuncionario);
+        var operacoesSobResponsabilidade = new List<OperacaoPortuaria>();
+        foreach (var funcionario in funcionarios)
+        {
+            var operacoes = await _funcionarioService.ConsultarOperacoesSobResponsabilidadeAsync(funcionario.CPF);
+            operacoesSobResponsabilidade.AddRange(operacoes);
+        }
+        ViewBag.Cargo = cargoFuncionario;
+        ViewBag.Titulo = "Operações sob responsabilidade";
+        ViewBag.Descricao = $"Operações em andamento de funcionários no cargo {cargoFuncionario.ToString().Replace("_", " ")}.";
+        return View("Operacoes", operacoesSobResponsabilidade);
+    }
+
+    public async Task<IActionResult> ConsultarHistoricoOperacoesPorCargo(string? cargo)
+    {
+        if (!Enum.TryParse(cargo, true, out CargoFuncionario cargoFuncionario) || !Enum.IsDefined(cargoFuncionario))
+        {
+            return BadRequest("O cargo informado não é válido.");
+        }
+
+        var funcionarios = await _funcionarioService.ConsultarFuncionariosPorCargoAsync(cargoFuncionario);
+        var historicoOperacoes = new List<OperacaoPortuaria>();
+        foreach (var funcionario in funcionarios)
+        {
+            var operacoes = await _funcionarioService.ConsultarHistoricoOperacoesPorFuncionarioAsync(funcionario.CPF);
+            historicoOperacoes.AddRange(operacoes);
+        }
+        ViewBag.Cargo = cargoFuncionario;
+        ViewBag.Titulo = "Histórico de operações";
+        ViewBag.Descricao = $"Operações concluídas de funcionários no cargo {cargoFuncionario.ToString().Replace("_", " ")}.";
+        return View("Operacoes", historicoOperacoes);
+    }
+
+
 }

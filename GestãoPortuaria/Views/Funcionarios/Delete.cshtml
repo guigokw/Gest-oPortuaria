@@ -1,0 +1,27 @@
+@model Funcionario
+
+@{
+    ViewData["Title"] = "Excluir funcionário";
+}
+
+<h1>Excluir funcionário</h1>
+<div class="alert alert-warning" role="alert">
+    Confirma a exclusão de <strong>@Model.NomeFuncionario</strong>? Funcionários vinculados a operações não podem ser excluídos.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">CPF</dt>
+    <dd class="col-sm-9">@Model.CPF</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.EmailFuncionario</dd>
+    <dt class="col-sm-3">Cargo</dt>
+    <dd class="col-sm-9">@Model.CargoFuncionario.ToString().Replace("_", " ")</dd>
+    <dt class="col-sm-3">Situação</dt>
+    <dd class="col-sm-9">@Model.SituacaoFuncionario</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-cpf="@Model.CPF" method="post">
+    <input type="hidden" asp-for="CPF" />
+    <button type="submit" class="btn btn-danger">Excluir funcionário</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

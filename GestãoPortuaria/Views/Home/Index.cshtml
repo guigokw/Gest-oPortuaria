@@ -12,6 +12,7 @@
                 <a asp-controller="Atracacaos" asp-action="Create" class="btn btn-light btn-lg">Agendar atracação</a>
                 <a asp-controller="Cargas" asp-action="Create" class="btn btn-outline-light btn-lg">Cadastrar carga</a>
                 <a asp-controller="Empresas" asp-action="Create" class="btn btn-outline-light btn-lg">Cadastrar empresa</a>
+                <a asp-controller="Funcionarios" asp-action="Create" class="btn btn-outline-light btn-lg">Cadastrar funcionário</a>
             </div>
         </div>
         <div class="col-lg-4 d-none d-lg-flex justify-content-center">
@@ -93,6 +94,19 @@
                 <div class="mt-auto d-flex flex-wrap gap-2">
                     <a asp-controller="Empresas" asp-action="Index" class="btn btn-primary">Ver empresas</a>
                     <a asp-controller="Empresas" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <section class="card home-module-card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="home-module-label">EQUIPE</span>
+                <h3 class="h4 mt-2">Funcionários</h3>
+                <p class="text-muted">Gerencie os dados, cargos e situação dos funcionários do porto.</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a asp-controller="Funcionarios" asp-action="Index" class="btn btn-primary">Ver funcionários</a>
+                    <a asp-controller="Funcionarios" asp-action="Create" class="btn btn-outline-primary">Cadastrar</a>
                 </div>
             </div>
         </section>
