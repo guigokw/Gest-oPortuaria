@@ -1,10 +1,13 @@
 
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+[Authorize]
 public class EmbarcacaosController : Controller
 {
+    
     private readonly EmbarcacaoService _embarcacaoService;
 
     public EmbarcacaosController(EmbarcacaoService embarcacaoService)
@@ -153,6 +156,7 @@ public class EmbarcacaosController : Controller
         return View(nameof(Index), embarcacoes);
     }
 
+    [HttpPost]
     public async Task<IActionResult> InativarEmbarcacao(string? numeroImo)
     {
         if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();

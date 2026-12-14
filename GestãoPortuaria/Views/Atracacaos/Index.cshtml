@@ -105,15 +105,15 @@
                                 </a>
                                 @if (atracacao.situacaoAtracacao == GestãoPortuaria.Enum.SituacaoAtracacao.previsto && !atracacao.dataAtracacaoReaisChegada.HasValue)
                                 {
-                                    <a asp-action="RegistrarChegada" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-success" title="Registrar chegada" onclick="return confirm('Registrar chegada neste momento?');">
-                                        <i class="bi bi-check-circle"></i> Chegada
-                                    </a>
+                                    <form asp-action="RegistrarChegada" asp-route-idatracacao="@atracacao.idAtracacao" method="post" onsubmit="return confirm('Registrar chegada neste momento?');">
+                                        <button type="submit" class="btn btn-outline-success" title="Registrar chegada"><i class="bi bi-check-circle"></i> Chegada</button>
+                                    </form>
                                 }
                                 @if (atracacao.situacaoAtracacao == GestãoPortuaria.Enum.SituacaoAtracacao.atracado && atracacao.dataAtracacaoReaisChegada.HasValue && !atracacao.dataAtracacaoReaisSaida.HasValue)
                                 {
-                                    <a asp-action="RegistrarSaida" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-warning" title="Registrar saída" onclick="return confirm('Registrar saída neste momento?');">
-                                        <i class="bi bi-arrow-right-circle"></i> Saída
-                                    </a>
+                                    <form asp-action="RegistrarSaida" asp-route-idatracacao="@atracacao.idAtracacao" method="post" onsubmit="return confirm('Registrar saída neste momento?');">
+                                        <button type="submit" class="btn btn-outline-warning" title="Registrar saída"><i class="bi bi-arrow-right-circle"></i> Saída</button>
+                                    </form>
                                 }
                                 <a asp-action="Delete" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-danger" title="Excluir">
                                     <i class="bi bi-trash"></i>

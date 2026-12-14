@@ -1,9 +1,11 @@
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GestãoPortuaria.Controllers
 {
+    [Authorize]
     public class OperacaoPortuariasController : Controller
     {
         private readonly OperacaoPortuariaService _operacaoPortuariaService;

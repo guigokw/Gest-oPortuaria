@@ -5,7 +5,9 @@ using GestãoPortuaria.Models;
 using GestãoPortuaria.Data;
 using GestãoPortuaria.Services;
 using GestãoPortuaria.Enum;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 public class EmpresasController : Controller
 {
     private readonly EmpresaService _empresaService;

@@ -3,7 +3,7 @@ using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Repositorio.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client.NativeInterop;
+
 
 namespace GestãoPortuaria.Repositorio.Implementacoes
 {

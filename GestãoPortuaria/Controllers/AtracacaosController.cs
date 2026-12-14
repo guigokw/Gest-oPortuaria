@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GestãoPortuaria.Controllers
 {
+    [Authorize]
     public class AtracacaosController : Controller
     {
         private readonly AtracacaoService _atracacaoService;
@@ -118,6 +120,7 @@ namespace GestãoPortuaria.Controllers
         }
 
         // Funcionalidade: Registrar chegada
+        [HttpPost]
         public async Task<IActionResult> RegistrarChegada(int? idatracacao)
         {
             if (idatracacao == null) return NotFound();
@@ -135,6 +138,7 @@ namespace GestãoPortuaria.Controllers
         }
 
         // Funcionalidade: Registrar saída
+        [HttpPost]
         public async Task<IActionResult> RegistrarSaida(int? idatracacao)
         {
             if (idatracacao == null) return NotFound();

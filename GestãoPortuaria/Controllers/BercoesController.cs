@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GestãoPortuaria.Controllers
 {
+    [Authorize]
     public class BercoesController : Controller
     {
         private readonly BercoService _bercoService;
@@ -123,6 +125,7 @@ namespace GestãoPortuaria.Controllers
             return View(viewModel);
         }
 
+        [HttpPost]
         public async Task<IActionResult> InativarBercos(int? idberco)
         {
             if (idberco == null) return NotFound();

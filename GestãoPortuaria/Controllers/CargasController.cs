@@ -1,10 +1,12 @@
 using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GestãoPortuaria.Controllers
 {
+    [Authorize]
     public class CargasController : Controller
     {
         private readonly CargaService _cargaService;

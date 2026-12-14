@@ -2,9 +2,11 @@
 using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+[Authorize]
 public class FuncionariosController : Controller
 {
     private readonly FuncionarioService _funcionarioService;
