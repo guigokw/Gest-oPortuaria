@@ -42,6 +42,16 @@ namespace GestãoPortuaria.Services
                 return erros;
             }
 
+            if (embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.inativa)
+                erros.Add("Não é possível agendar uma atracação para uma embarcação inativa.");
+
+            if (isEdicao)
+            {
+                var existente = await _atracacaoRepo.ObterPorIdAsync(atracacao.idAtracacao);
+                if (existente == null || existente.situacaoAtracacao != SituacaoAtracacao.previsto)
+                    erros.Add("Somente atracações previstas podem ser editadas. Use as ações operacionais para alterar seu estado.");
+            }
+
             ValidarComprimento(embarcacao, berco, erros);
             ValidarCaladoEProfundidade(embarcacao, berco, erros);
             ValidarBercoDisponivelParaAgendamento(berco, erros);
@@ -65,20 +75,30 @@ namespace GestãoPortuaria.Services
 
         public async Task<bool> AtualizarAtracacaoAsync(Atracacao atracacao)
         {
-            if (!await _atracacaoRepo.ExisteAsync(atracacao.idAtracacao))
+            var existente = await _atracacaoRepo.ObterPorIdAsync(atracacao.idAtracacao);
+            if (existente == null || existente.situacaoAtracacao != SituacaoAtracacao.previsto)
                 return false;
 
-            await _atracacaoRepo.AtualizarAsync(atracacao);
+            existente.ImoEmbarcacao = atracacao.ImoEmbarcacao;
+            existente.idBerco = atracacao.idBerco;
+            existente.dataAtracacaoPrevistoChegada = atracacao.dataAtracacaoPrevistoChegada;
+            existente.dataAtracacaoPrevistoSaida = atracacao.dataAtracacaoPrevistoSaida;
+
+            await _atracacaoRepo.AtualizarAsync(existente);
             return true;
         }
 
-        public async Task RemoverAtracacaoAsync(int idAtracacao)
+        public async Task<(bool Sucesso, string Erro)> CancelarAtracacaoAsync(int idAtracacao)
         {
             var atracacao = await _atracacaoRepo.ObterPorIdAsync(idAtracacao);
-            if (atracacao != null)
-            {
-                await _atracacaoRepo.RemoverAsync(atracacao);
-            }
+            if (atracacao == null) return (false, "Não encontrado");
+
+            if (atracacao.situacaoAtracacao != SituacaoAtracacao.previsto)
+                return (false, "Somente atracações previstas podem ser canceladas. Atracações iniciadas ou concluídas permanecem no histórico.");
+
+            atracacao.situacaoAtracacao = SituacaoAtracacao.cancelado;
+            await _atracacaoRepo.AtualizarAsync(atracacao);
+            return (true, string.Empty);
         }
 
         // Funcionalidade: Registrar chegada
@@ -98,6 +118,9 @@ namespace GestãoPortuaria.Services
 
             if (berco.situacaoOperacionalBerco != SituacaoOperacionalBerco.livre)
                 return (false, "O berço selecionado não está livre no momento para receber a embarcação.");
+
+            if (embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.inativa)
+                return (false, "Uma embarcação inativa não pode iniciar uma atracação.");
 
             if (embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.atracada)
                 return (false, "Esta embarcação já consta como atracada em outro berço.");
@@ -124,6 +147,9 @@ namespace GestãoPortuaria.Services
             var agora = DateTimeOffset.Now;
             if (agora <= atracacao.dataAtracacaoReaisChegada)
                 return (false, "A data e horário reais de saída devem ser posteriores à chegada.");
+
+            if (await _atracacaoRepo.PossuiOperacoesNaoFinalizadasAsync(idAtracacao))
+                return (false, "A embarcação não pode sair enquanto houver operações portuárias em aberto.");
 
             var berco = await _atracacaoRepo.ObterBercoPorIdAsync(atracacao.idBerco);
             var embarcacao = await _atracacaoRepo.ObterEmbarcacaoPorImoAsync(atracacao.ImoEmbarcacao);

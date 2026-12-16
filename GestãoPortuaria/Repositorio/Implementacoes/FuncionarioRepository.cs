@@ -54,7 +54,10 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
 
         public async Task<List<OperacaoPortuaria>> ConsultarHistoricoOperacoesPorFuncionario(string cpf)
         {
-            return await _context.OperacaoPortuaria.Where(o => o.CpfFuncionario == cpf && o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Concluida).ToListAsync();
+            return await _context.OperacaoPortuaria.Where(o =>
+                o.CpfFuncionario == cpf &&
+                (o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Concluida ||
+                 o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Cancelada)).ToListAsync();
         }
 
         public async Task<List<OperacaoPortuaria>> ConsultarOperacoesSobResponsabilidade(string cpf)
@@ -77,12 +80,6 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
             return await _context.OperacaoPortuaria.AnyAsync(o => o.idOperacaoPortuaria == id);
         }
 
-        public async Task RemoverFuncionarioAsync(Funcionario funcionario)
-        {
-            _context.Funcionario.Remove(funcionario);
-            await _context.SaveChangesAsync();
-        }
-
         public async Task SalvarAlteracoesAsync()
         {
             await _context.SaveChangesAsync();
@@ -91,6 +88,15 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task<bool> OperacaoPortuariaRelacionadaFuncionario(string cpf)
         {
             return await _context.OperacaoPortuaria.AnyAsync(o => o.CpfFuncionario == cpf);
+        }
+
+        public async Task<bool> PossuiOperacoesNaoFinalizadasAsync(string cpf)
+        {
+            return await _context.OperacaoPortuaria.AnyAsync(o =>
+                o.CpfFuncionario == cpf &&
+                (o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.AguardandoInicio ||
+                 o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.EmAndamento ||
+                 o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Paralisada));
         }
     }
 }

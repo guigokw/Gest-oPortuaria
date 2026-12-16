@@ -87,34 +87,6 @@ namespace GestãoPortuaria.Controllers
             return View(berco);
         }
 
-        // GET: Bercoes/Delete/5
-        public async Task<IActionResult> Delete(int? idberco)
-        {
-            if (idberco == null) return NotFound();
-
-            var berco = await _bercoService.ObterPorIdAsync(idberco.Value);
-            if (berco == null) return NotFound();
-
-            return View(berco);
-        }
-
-        // POST: Bercoes/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? idberco)
-        {
-            if (idberco == null) return NotFound();
-
-            var (sucesso, erro) = await _bercoService.RemoverBercoAsync(idberco.Value);
-            if (!sucesso)
-            {
-                if (erro == "Não encontrado") return NotFound();
-                TempData["Erro"] = erro;
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
         public async Task<IActionResult> ConsultarHistoricoUtilizacao(int? idberco)
         {
             if (idberco == null) return NotFound();

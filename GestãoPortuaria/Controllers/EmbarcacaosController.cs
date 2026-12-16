@@ -84,6 +84,10 @@ public class EmbarcacaosController : Controller
         if (string.IsNullOrWhiteSpace(numeroImo) || numeroImo != embarcacao.numeroIMO)
             return NotFound();
 
+        var errosValidacao = await _embarcacaoService.ValidarEmbarcacaoAsync(embarcacao, isEdicao: true);
+        foreach (var erro in errosValidacao)
+            ModelState.AddModelError(string.Empty, erro);
+
         if (ModelState.IsValid)
         {
             var atualizado = await _embarcacaoService.AtualizarEmbarcacaoAsync(embarcacao);
@@ -101,37 +105,6 @@ public class EmbarcacaosController : Controller
 
       
     
-
-    // GET: EMBARCACAOS/Delete/5
-    public async Task<IActionResult> Delete(string? numeroImo)
-    {
-        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
-
-        var embarcacao = await _embarcacaoService.BuscarEmbarcacaoPorImoAsync(numeroImo);
-        if (embarcacao == null)
-        {
-            return NotFound();
-        }
-
-        return View(embarcacao);
-    }
-
-    // POST: EMBARCACAOS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(string? numeroImo)
-    {
-        if (string.IsNullOrWhiteSpace(numeroImo)) return NotFound();
-
-        var (sucesso, erro) = await _embarcacaoService.RemoverEmbarcacaoAsync(numeroImo);
-        if (!sucesso)
-        {
-            if (erro == "Não encontrado") return NotFound();
-            TempData["Erro"] = erro;
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
 
     public async Task<IActionResult> BuscarHistoricoAtracacoes(string? numeroImo)
     {

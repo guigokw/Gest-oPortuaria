@@ -30,6 +30,12 @@ namespace GestãoPortuaria.Services
                 erros.Add("Já existe um berço cadastrado com este nome.");
             }
 
+            if (berco.situacaoOperacionalBerco == SituacaoOperacionalBerco.interditado &&
+                await _bercoRepo.PossuiAtracacoesNaoFinalizadasAsync(berco.IdBerco))
+            {
+                erros.Add("O berço não pode ser interditado enquanto houver atracações agendadas ou em andamento.");
+            }
+
             ValidarDimensoesFisicas(berco, erros);
 
             return erros;
@@ -45,22 +51,12 @@ namespace GestãoPortuaria.Services
             if (!await _bercoRepo.ExisteAsync(berco.IdBerco))
                 return false;
 
+            if (berco.situacaoOperacionalBerco == SituacaoOperacionalBerco.interditado &&
+                await _bercoRepo.PossuiAtracacoesNaoFinalizadasAsync(berco.IdBerco))
+                return false;
+
             await _bercoRepo.AtualizarAsync(berco);
             return true;
-        }
-
-        public async Task<(bool Sucesso, string Erro)> RemoverBercoAsync(int idBerco)
-        {
-            var berco = await _bercoRepo.ObterPorIdAsync(idBerco);
-            if (berco == null) return (false, "Não encontrado");
-
-            if (await _bercoRepo.PossuiAtracacoesVinculadasAsync(idBerco))
-            {
-                return (false, "Não é possível excluir este berço pois ele possui atracações vinculadas no histórico. Utilize a opção de interditar/inativar.");
-            }
-
-            await _bercoRepo.RemoverAsync(berco);
-            return (true, string.Empty);
         }
 
         public async Task<(bool Sucesso, string Erro)> InativarBercoAsync(int idBerco)
@@ -68,9 +64,9 @@ namespace GestãoPortuaria.Services
             var berco = await _bercoRepo.ObterPorIdAsync(idBerco);
             if (berco == null) return (false, "Não encontrado");
 
-            if (berco.situacaoOperacionalBerco == SituacaoOperacionalBerco.ocupado)
+            if (await _bercoRepo.PossuiAtracacoesNaoFinalizadasAsync(idBerco))
             {
-                return (false, "Não é possível interditar um berço que está ocupado por uma embarcação no momento.");
+                return (false, "Não é possível interditar um berço enquanto houver atracações agendadas ou em andamento.");
             }
 
             berco.situacaoOperacionalBerco = SituacaoOperacionalBerco.interditado;

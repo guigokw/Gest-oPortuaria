@@ -14,11 +14,11 @@ namespace GestãoPortuaria.Repositorio.Interfaces
 
         Task AtualizarAsync(Embarcacao embarcacao);
 
-        Task RemoverAsync(Embarcacao embarcacao);
-
         Task SalvarAlteracoes();
 
         Task<bool> AtracacaoExiste(string numeroIMO);
+
+        Task<bool> PossuiAtracacoesNaoFinalizadasAsync(string numeroIMO);
 
         Task<bool> EmbarcacaoExiste(string numeroIMO);
 

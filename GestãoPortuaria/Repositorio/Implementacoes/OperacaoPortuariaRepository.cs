@@ -49,9 +49,10 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
 
         public async Task<List<OperacaoPortuaria>> ConsultarHistorico()
         {
-            return await _context.OperacaoPortuaria.
-                Where(o => o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Concluida).
-                ToListAsync();
+            return await _context.OperacaoPortuaria
+                .Where(o => o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Concluida ||
+                            o.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Cancelada)
+                .ToListAsync();
         }
         
 
@@ -82,12 +83,6 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task<bool> OperacaoPortuariaExisteAsync(int id)
         {
             return await _context.OperacaoPortuaria.AnyAsync(o => o.idOperacaoPortuaria == id);
-        }
-
-        public async Task RemoverOperacaoPortuariaAsync(OperacaoPortuaria operacaoPortuaria)
-        {
-            _context.OperacaoPortuaria.Remove(operacaoPortuaria);
-            await _context.SaveChangesAsync();
         }
 
         public async Task SaveChangesAsync()

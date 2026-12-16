@@ -23,9 +23,9 @@
                     <span asp-validation-for="tipoCarga" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="situacaoCarga" class="form-label">Situação</label>
-                    <select asp-for="situacaoCarga" asp-items="Html.GetEnumSelectList<SituacaoCarga>()" class="form-select"></select>
-                    <span asp-validation-for="situacaoCarga" class="text-danger"></span>
+                    <label class="form-label">Situação inicial</label>
+                    <input value="Manifestada" class="form-control" readonly />
+                    <input asp-for="situacaoCarga" type="hidden" />
                 </div>
                 <div class="col-md-4">
                     <label asp-for="pesoCarga" class="form-label">Peso (toneladas)</label>

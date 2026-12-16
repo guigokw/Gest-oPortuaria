@@ -24,8 +24,16 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
 
         public async Task<bool> AtracacaoExiste(string numeroIMO)
         {
-             return await _context.Atracacao
-            .AnyAsync(a => a.ImoEmbarcacao.Contains(numeroIMO));
+            return await _context.Atracacao.AnyAsync(a => a.ImoEmbarcacao == numeroIMO);
+        }
+
+        public async Task<bool> PossuiAtracacoesNaoFinalizadasAsync(string numeroIMO)
+        {
+            return await _context.Atracacao.AnyAsync(a =>
+                a.ImoEmbarcacao == numeroIMO &&
+                a.situacaoAtracacao != null &&
+                a.situacaoAtracacao != SituacaoAtracacao.operacao_concluida &&
+                a.situacaoAtracacao != SituacaoAtracacao.cancelado);
         }
 
         public async Task AtualizarAsync(Embarcacao embarcacao)
@@ -37,15 +45,15 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task<List<Atracacao>> BuscarHistoricoAtracacao(string numeroIMO)
         {
              return await _context.Atracacao
-            .Where(a => a.ImoEmbarcacao.Contains(numeroIMO))
-            .ToListAsync();
+             .Where(a => a.ImoEmbarcacao == numeroIMO)
+             .ToListAsync();
 
         }
 
         public async Task<Embarcacao?> BuscarPeloImo(string numeroIMO)
         {
             return await _context.Embarcacao
-            .FirstOrDefaultAsync(m => m.numeroIMO.Contains(numeroIMO));
+            .FirstOrDefaultAsync(m => m.numeroIMO == numeroIMO);
 
             
         }
@@ -59,18 +67,12 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
 
         public async Task<bool> EmbarcacaoExiste(string numeroIMO)
         {
-            return await _context.Embarcacao.AnyAsync(e => e.numeroIMO.Contains(numeroIMO));
+            return await _context.Embarcacao.AnyAsync(e => e.numeroIMO == numeroIMO);
         }
 
         public async Task<List<Embarcacao>> Index()
         {
             return await _context.Embarcacao.ToListAsync();
-        }
-
-        public async Task RemoverAsync(Embarcacao embarcacao)
-        {
-            _context.Embarcacao.Remove(embarcacao);
-            await _context.SaveChangesAsync();
         }
 
         public async Task SalvarAlteracoes()

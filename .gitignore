@@ -360,4 +360,32 @@ MigrationBackup/
 .ionide/
 
 # Fody - auto-generated XML schema
+
+# Configurações locais e segredos (arquivos já rastreados continuam rastreados)
+.env
+.env.*
+!.env.example
+!.env.template
+appsettings.*.json
+secrets.json
+*.secrets.json
+
+# Chaves e certificados privados
+*.key
+*.pem
+*.p12
+*.p8
+
+# Bancos locais, backups e chaves de proteção de dados
+*.db
+*.db-*
+*.db3
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.bacpac
+*.dacpac
+DataProtection-Keys/
 FodyWeavers.xsd

@@ -99,20 +99,9 @@ namespace GestãoPortuaria.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Delete(int? idoperacaoportuaria)
-        {
-            if (idoperacaoportuaria == null)
-            {
-                return NotFound();
-            }
-
-            var operacaoPortuaria = await _operacaoPortuariaService.BuscarPelaIdAsync(idoperacaoportuaria.Value);
-            return operacaoPortuaria == null ? NotFound() : View(operacaoPortuaria);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? idoperacaoportuaria)
+        public async Task<IActionResult> CancelarOperacao(int? idoperacaoportuaria)
         {
             if (idoperacaoportuaria == null)
             {
@@ -121,14 +110,18 @@ namespace GestãoPortuaria.Controllers
 
             try
             {
-                await _operacaoPortuariaService.RemoverOperacaoPortuariaAsync(idoperacaoportuaria.Value);
+                await _operacaoPortuariaService.CancelarOperacaoPortuariaAsync(idoperacaoportuaria.Value);
+                TempData["Sucesso"] = "Operação cancelada. O registro foi mantido no histórico.";
             }
-            catch (ArgumentException)
+            catch (ArgumentException exception)
             {
-                return NotFound();
+                return NotFound(exception.Message);
+            }
+            catch (InvalidOperationException exception)
+            {
+                TempData["Erro"] = exception.Message;
             }
 
-            TempData["Sucesso"] = "Operação portuária removida com sucesso.";
             return RedirectToAction(nameof(Index));
         }
 

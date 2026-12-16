@@ -1,4 +1,5 @@
 ﻿using GestãoPortuaria.Data;
+using GestãoPortuaria.Enum;
 using GestãoPortuaria.Models;
 using GestãoPortuaria.Repositorio.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -53,6 +54,15 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
                 .AnyAsync(a => a.idBerco == idBerco);
         }
 
+        public async Task<bool> PossuiAtracacoesNaoFinalizadasAsync(int idBerco)
+        {
+            return await _context.Atracacao.AnyAsync(a =>
+                a.idBerco == idBerco &&
+                a.situacaoAtracacao != null &&
+                a.situacaoAtracacao != SituacaoAtracacao.operacao_concluida &&
+                a.situacaoAtracacao != SituacaoAtracacao.cancelado);
+        }
+
         public async Task AdicionarAsync(Berco berco)
         {
             await _context.Berco.AddAsync(berco);
@@ -62,12 +72,6 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task AtualizarAsync(Berco berco)
         {
             _context.Berco.Update(berco);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task RemoverAsync(Berco berco)
-        {
-            _context.Berco.Remove(berco);
             await _context.SaveChangesAsync();
         }
     }

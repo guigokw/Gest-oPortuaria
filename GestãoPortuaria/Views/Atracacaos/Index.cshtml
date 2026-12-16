@@ -115,9 +115,12 @@
                                         <button type="submit" class="btn btn-outline-warning" title="Registrar saída"><i class="bi bi-arrow-right-circle"></i> Saída</button>
                                     </form>
                                 }
-                                <a asp-action="Delete" asp-route-idatracacao="@atracacao.idAtracacao" class="btn btn-outline-danger" title="Excluir">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+                                @if (atracacao.situacaoAtracacao == GestãoPortuaria.Enum.SituacaoAtracacao.previsto)
+                                {
+                                    <form asp-action="Cancelar" asp-route-idatracacao="@atracacao.idAtracacao" method="post" onsubmit="return confirm('Cancelar esta atracação? O registro será preservado.');">
+                                        <button type="submit" class="btn btn-outline-danger" title="Cancelar atracação">Cancelar</button>
+                                    </form>
+                                }
                             </div>
                         </td>
                     </tr>

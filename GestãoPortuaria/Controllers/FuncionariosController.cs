@@ -128,51 +128,6 @@ public class FuncionariosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: FUNCIONARIOS/Delete/5
-    public async Task<IActionResult> Delete(string? cpf)
-    {
-        if (cpf == null)
-        {
-            return NotFound();
-        }
-
-        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
-        if (funcionario == null)
-        {
-            return NotFound();
-        }
-
-        return View(funcionario);
-    }
-
-    // POST: FUNCIONARIOS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(string? cpf)
-    {
-        if (string.IsNullOrWhiteSpace(cpf))
-        {
-            return NotFound();
-        }
-
-        var funcionario = await _funcionarioService.BuscarFuncionarioPeloCpfAsync(cpf);
-        if (funcionario == null)
-        {
-            return NotFound();
-        }
-
-        if (!await _funcionarioService.RemoverFuncionarioAsync(cpf))
-        {
-            TempData["Erro"] = "Não é possível excluir este funcionário porque há operações portuárias vinculadas a ele.";
-        }
-        else
-        {
-            TempData["Sucesso"] = "Funcionário excluído com sucesso.";
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
-
     public async Task<IActionResult> HistoricoOperacoes(string? cpf)
     {
         if (cpf == null)

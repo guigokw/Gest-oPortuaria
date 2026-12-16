@@ -19,11 +19,11 @@ namespace GestãoPortuaria.Repositorio.Interfaces
         // Validações de conflito de agendamento e ocupação física
         Task<bool> ExisteConflitoHorarioBercoAsync(int idBerco, DateTimeOffset inicio, DateTimeOffset fim, int? ignorarAtracacaoId = null);
         Task<bool> ExisteConflitoHorarioEmbarcacaoAsync(string imoEmbarcacao, DateTimeOffset inicio, DateTimeOffset fim, int? ignorarAtracacaoId = null);
+        Task<bool> PossuiOperacoesNaoFinalizadasAsync(int idAtracacao);
         Task<bool> ExisteAsync(int idAtracacao);
 
         Task AdicionarAsync(Atracacao atracacao);
         Task AtualizarAsync(Atracacao atracacao);
-        Task RemoverAsync(Atracacao atracacao);
         Task SalvarAlteracoesAsync();
     }
 }

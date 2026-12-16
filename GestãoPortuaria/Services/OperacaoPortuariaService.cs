@@ -84,28 +84,38 @@ namespace GestãoPortuaria.Services
         public async Task AdicionarOperacaoPortuariaAsync(OperacaoPortuaria operacaoPortuaria)
         {
 
-            Embarcacao embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
-
-            Atracacao atracacao = await _operacaoPortuariaRepository.BuscarAtracacaoPelaIdAsync(operacaoPortuaria.idAtracacao);
+            var embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
+            var atracacao = await _operacaoPortuariaRepository.BuscarAtracacaoPelaIdAsync(operacaoPortuaria.idAtracacao);
             if (atracacao == null)
             {
                 throw new ArgumentException("A atracação especificada não existe.", nameof(operacaoPortuaria.idAtracacao));
             }
 
-            if (!await FuncionarioExisteAsync(operacaoPortuaria.CpfFuncionario))
-            {
+            var funcionario = await _operacaoPortuariaRepository.BuscarFuncionarioPeloCpfAsync(operacaoPortuaria.CpfFuncionario);
+            if (funcionario == null)
                 throw new ArgumentException("O funcionário responsável não existe.", nameof(operacaoPortuaria.CpfFuncionario));
-            }
 
-            if (!await CargaExisteAsync(operacaoPortuaria.idCarga))
-            {
+            var carga = await _operacaoPortuariaRepository.BuscarCargaPelaIdAsync(operacaoPortuaria.idCarga);
+            if (carga == null)
                 throw new ArgumentException("A carga especificada não existe.", nameof(operacaoPortuaria.idCarga));
-            }
 
-            if (!await EmbarcacaoExisteAsync(operacaoPortuaria.IMOembarcacao))
-            {
+            if (embarcacao == null)
                 throw new ArgumentException("A embarcação especificada não existe.", nameof(operacaoPortuaria.IMOembarcacao));
-            }
+
+            if (atracacao.ImoEmbarcacao != embarcacao.numeroIMO)
+                throw new InvalidOperationException("A embarcação informada não corresponde à embarcação desta atracação.");
+
+            if (funcionario.SituacaoFuncionario != Enum.SituacaoFuncionario.Ativo)
+                throw new InvalidOperationException("Somente funcionários ativos podem ser vinculados a uma nova operação portuária.");
+
+            if (embarcacao.situacaoOperacional == Enum.SituacaoOperacionalEmbarcacao.inativa)
+                throw new InvalidOperationException("Uma embarcação inativa não pode ser vinculada a uma operação portuária.");
+
+            if (carga.situacaoCarga == Enum.SituacaoCarga.Cancelada ||
+                carga.situacaoCarga == Enum.SituacaoCarga.Concluida ||
+                carga.situacaoCarga == Enum.SituacaoCarga.Bloqueada ||
+                carga.situacaoCarga == Enum.SituacaoCarga.EmMovimentacao)
+                throw new InvalidOperationException("A carga está cancelada, concluída, bloqueada ou já em movimentação e não pode ser vinculada a uma nova operação.");
 
             if (atracacao.situacaoAtracacao != Enum.SituacaoAtracacao.atracado)
             {
@@ -113,10 +123,7 @@ namespace GestãoPortuaria.Services
             }
 
             if (embarcacao.situacaoOperacional == Enum.SituacaoOperacionalEmbarcacao.navegacao)
-            {
-                throw new InvalidOperationException("Não é possível realizar uma operação portuário com uma embarcação que está em navegação");
-            }
-       
+                throw new InvalidOperationException("Não é possível realizar uma operação portuária com uma embarcação que está em navegação.");
 
             operacaoPortuaria.situacaoOperacaoPortuaria = Enum.SituacaoOperacaoPortuaria.AguardandoInicio;
 
@@ -125,22 +132,27 @@ namespace GestãoPortuaria.Services
 
         public async Task<bool> AtualizarOperacaoPortuariaAsync(OperacaoPortuaria operacaoPortuaria)
         {
-            if (!await OperacaoPortuariaExisteAsync(operacaoPortuaria.idOperacaoPortuaria))
-            {
+            var existente = await _operacaoPortuariaRepository.BuscarPelaIdAsync(operacaoPortuaria.idOperacaoPortuaria);
+            if (existente == null)
                 return false;
-            }
-            await _operacaoPortuariaRepository.AtualizarOperacaoPortuariaAsync(operacaoPortuaria);
+
+            existente.tipoOperacaoPortuaria = operacaoPortuaria.tipoOperacaoPortuaria;
+            await _operacaoPortuariaRepository.AtualizarOperacaoPortuariaAsync(existente);
             return true;
         }
 
-        public async Task RemoverOperacaoPortuariaAsync(int idOperacaoPortuaria)
+        public async Task CancelarOperacaoPortuariaAsync(int idOperacaoPortuaria)
         {
-            var operacaoPortuaria = await _operacaoPortuariaRepository.BuscarPelaIdAsync(idOperacaoPortuaria);
-            if (operacaoPortuaria == null)
-            {
+            var operacao = await _operacaoPortuariaRepository.BuscarPelaIdAsync(idOperacaoPortuaria);
+            if (operacao == null)
                 throw new ArgumentException("A operação portuária especificada não existe.", nameof(idOperacaoPortuaria));
-            }
-            await _operacaoPortuariaRepository.RemoverOperacaoPortuariaAsync(operacaoPortuaria);
+
+            if (operacao.situacaoOperacaoPortuaria != Enum.SituacaoOperacaoPortuaria.Planejada &&
+                operacao.situacaoOperacaoPortuaria != Enum.SituacaoOperacaoPortuaria.AguardandoInicio)
+                throw new InvalidOperationException("Somente operações planejadas ou aguardando início podem ser canceladas.");
+
+            operacao.situacaoOperacaoPortuaria = Enum.SituacaoOperacaoPortuaria.Cancelada;
+            await _operacaoPortuariaRepository.AtualizarOperacaoPortuariaAsync(operacao);
         }
 
         public async Task<OperacaoPortuaria?> BuscarPelaIdAsync(int id)
@@ -172,24 +184,31 @@ namespace GestãoPortuaria.Services
                 throw new InvalidOperationException("A operação portuária não está aguardando início e não pode ser iniciada.");
             }
 
-            Atracacao atracacao = await _operacaoPortuariaRepository.BuscarAtracacaoPelaIdAsync(operacaoPortuaria.idAtracacao);
-
-            if (atracacao.situacaoAtracacao != Enum.SituacaoAtracacao.atracado)
-            {
-                throw new InvalidOperationException("A atracação não está em andamento e não pode ser associada a uma operação portuária.");
-            }
+            var atracacao = await _operacaoPortuariaRepository.BuscarAtracacaoPelaIdAsync(operacaoPortuaria.idAtracacao);
+            if (atracacao == null || atracacao.situacaoAtracacao != Enum.SituacaoAtracacao.atracado ||
+                atracacao.ImoEmbarcacao != operacaoPortuaria.IMOembarcacao)
+                throw new InvalidOperationException("A atracação não está ativa ou não corresponde à embarcação da operação.");
 
             if (dataHoraInicio < atracacao.dataAtracacaoReaisChegada)
             {
                 throw new ArgumentException("A data e hora de início da operação não pode ser anterior à data e hora de início da atracação.", nameof(dataHoraInicio));
             }
 
-            Embarcacao embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
-
+            var embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
+            var funcionario = await _operacaoPortuariaRepository.BuscarFuncionarioPeloCpfAsync(operacaoPortuaria.CpfFuncionario);
+            var carga = await _operacaoPortuariaRepository.BuscarCargaPelaIdAsync(operacaoPortuaria.idCarga);
+            if (embarcacao == null || embarcacao.situacaoOperacional == Enum.SituacaoOperacionalEmbarcacao.inativa)
+                throw new InvalidOperationException("A embarcação não está disponível para iniciar a operação.");
+            if (funcionario == null || funcionario.SituacaoFuncionario != Enum.SituacaoFuncionario.Ativo)
+                throw new InvalidOperationException("O funcionário responsável não está ativo.");
+            if (carga == null || carga.situacaoCarga == Enum.SituacaoCarga.Cancelada ||
+                carga.situacaoCarga == Enum.SituacaoCarga.Concluida || carga.situacaoCarga == Enum.SituacaoCarga.Bloqueada)
+                throw new InvalidOperationException("A carga não está disponível para iniciar a operação.");
 
             operacaoPortuaria.dataHoraInicioOperacao = dataHoraInicio;
             operacaoPortuaria.situacaoOperacaoPortuaria = Enum.SituacaoOperacaoPortuaria.EmAndamento;
             embarcacao.situacaoOperacional = Enum.SituacaoOperacionalEmbarcacao.EmOperacao;
+            carga.situacaoCarga = Enum.SituacaoCarga.EmMovimentacao;
             await _operacaoPortuariaRepository.AtualizarOperacaoPortuariaAsync(operacaoPortuaria);
         }
 
@@ -211,16 +230,14 @@ namespace GestãoPortuaria.Services
                 throw new ArgumentException("A data e hora de término da operação não pode ser anterior à data e hora de início.", nameof(dataHoraFim));
             }
 
-            Embarcacao embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
-
-            if (embarcacao.situacaoOperacional == Enum.SituacaoOperacionalEmbarcacao.navegacao)
-            {
-                throw new ArgumentException("Não é possível realizar operações protuárias em uma embarcação em navegação");
-            }
-
+            var embarcacao = await _operacaoPortuariaRepository.BuscarEmbarcacaoPeloImo(operacaoPortuaria.IMOembarcacao);
+            var carga = await _operacaoPortuariaRepository.BuscarCargaPelaIdAsync(operacaoPortuaria.idCarga);
+            if (embarcacao == null || carga == null)
+                throw new InvalidOperationException("A embarcação ou a carga vinculada à operação não foi encontrada.");
 
             operacaoPortuaria.dataHoraFimOperacao = dataHoraFim;
             operacaoPortuaria.situacaoOperacaoPortuaria = Enum.SituacaoOperacaoPortuaria.Concluida;
+            carga.situacaoCarga = Enum.SituacaoCarga.Concluida;
             await _operacaoPortuariaRepository.AtualizarOperacaoPortuariaAsync(operacaoPortuaria);
         }
     }

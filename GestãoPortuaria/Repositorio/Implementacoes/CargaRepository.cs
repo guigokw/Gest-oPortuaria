@@ -80,10 +80,13 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
             return await _context.OperacaoPortuaria.AnyAsync(operacao => operacao.idCarga == idCarga);
         }
 
-        public async Task RemoverCargaAsync(Carga carga)
+        public async Task<bool> PossuiOperacoesNaoFinalizadasAsync(int idCarga)
         {
-            _context.Carga.Remove(carga);
-            await _context.SaveChangesAsync();
+            return await _context.OperacaoPortuaria.AnyAsync(operacao =>
+                operacao.idCarga == idCarga &&
+                (operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.AguardandoInicio ||
+                 operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.EmAndamento ||
+                 operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Paralisada));
         }
     }
 }

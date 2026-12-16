@@ -95,12 +95,6 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
             return await _context.OperacaoPortuaria.AnyAsync(o => o.idOperacaoPortuaria == id);
         }
 
-        public async Task RemoverEmpresaAsync(Empresa empresa)
-        {
-            _context.Empresa.Remove(empresa);
-            await _context.SaveChangesAsync();
-        }
-
         public async Task SalvarAlteracoesAsync()
         {
             await _context.SaveChangesAsync();

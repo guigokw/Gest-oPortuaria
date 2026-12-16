@@ -53,28 +53,12 @@ namespace GestãoPortuaria.Services
             if (!await EmbarcacaoExisteAsync(embarcacao.numeroIMO))
                 return false;
 
+            var erros = await ValidarEmbarcacaoAsync(embarcacao, isEdicao: true);
+            if (erros.Count > 0)
+                return false;
+
             await _embarcacaoRepo.AtualizarAsync(embarcacao);
             return true;
-        }
-
-        public async Task<(bool Sucesso, string Erro)> RemoverEmbarcacaoAsync(Embarcacao embarcacao)
-        {
-            if (!await _embarcacaoRepo.EmbarcacaoExiste(embarcacao.numeroIMO))
-                return (false, "Não encontrado");
-
-            if (await AtracacaoExisteAsync(embarcacao.numeroIMO))
-                return (false, "Não é possível excluir a embarcação, pois existem atracações associadas a ela.");
-
-            await _embarcacaoRepo.RemoverAsync(embarcacao);
-            return (true, string.Empty);
-        }
-
-        public async Task<(bool Sucesso, string Erro)> RemoverEmbarcacaoAsync(string numeroIMO)
-        {
-            var embarcacao = await _embarcacaoRepo.BuscarPeloImo(numeroIMO);
-            if (embarcacao == null) return (false, "Não encontrado");
-
-            return await RemoverEmbarcacaoAsync(embarcacao);
         }
 
         public async Task<List<string>> ValidarEmbarcacaoAsync(Embarcacao embarcacao, bool isEdicao = false)
@@ -85,6 +69,12 @@ namespace GestãoPortuaria.Services
                 !isEdicao && await _embarcacaoRepo.EmbarcacaoExiste(embarcacao.numeroIMO))
             {
                 erros.Add("Já existe uma embarcação cadastrada com este número IMO.");
+            }
+
+            if (isEdicao && embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.inativa &&
+                await _embarcacaoRepo.PossuiAtracacoesNaoFinalizadasAsync(embarcacao.numeroIMO))
+            {
+                erros.Add("A embarcação não pode ser inativada enquanto houver atracações agendadas ou em andamento.");
             }
 
             return erros;
@@ -100,8 +90,8 @@ namespace GestãoPortuaria.Services
             var embarcacao = await _embarcacaoRepo.BuscarPeloImo(numeroIMO);
             if (embarcacao == null) return (false, "Não encontrado");
 
-            if (embarcacao.situacaoOperacional == SituacaoOperacionalEmbarcacao.atracada)
-                return (false, "Não é possível inativar uma embarcação que está atracada no momento.");
+            if (await _embarcacaoRepo.PossuiAtracacoesNaoFinalizadasAsync(numeroIMO))
+                return (false, "Não é possível inativar uma embarcação enquanto houver atracações agendadas ou em andamento.");
 
             embarcacao.situacaoOperacional = SituacaoOperacionalEmbarcacao.inativa;
             await _embarcacaoRepo.AtualizarAsync(embarcacao);

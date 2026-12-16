@@ -96,26 +96,23 @@ namespace GestãoPortuaria.Controllers
             return View(atracacao);
         }
 
-        // GET: Atracacaos/Delete/5
-        public async Task<IActionResult> Delete(int? idatracacao)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancelar(int? idatracacao)
         {
             if (idatracacao == null) return NotFound();
 
-            var atracacao = await _atracacaoService.ObterPorIdAsync(idatracacao.Value);
-            if (atracacao == null) return NotFound();
-
-            return View(atracacao);
-        }
-
-        // POST: Atracacaos/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? idatracacao)
-        {
-            if (idatracacao != null)
+            var (sucesso, erro) = await _atracacaoService.CancelarAtracacaoAsync(idatracacao.Value);
+            if (!sucesso)
             {
-                await _atracacaoService.RemoverAtracacaoAsync(idatracacao.Value);
+                if (erro == "Não encontrado") return NotFound();
+                TempData["Erro"] = erro;
             }
+            else
+            {
+                TempData["Sucesso"] = "Atracação cancelada. O registro foi mantido no histórico.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
 

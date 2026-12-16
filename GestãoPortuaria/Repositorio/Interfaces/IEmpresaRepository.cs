@@ -10,8 +10,6 @@ namespace GestãoPortuaria.Repositorio.Interfaces
 
         Task<bool> AtualizarEmpresaAsync(Empresa empresa);
 
-        Task RemoverEmpresaAsync(Empresa empresa);
-
         Task SalvarAlteracoesAsync();
 
         Task<bool> EmpresaExisteAsync(string cnpj);

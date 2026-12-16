@@ -51,7 +51,16 @@ namespace GestãoPortuaria.Controllers
                 return View(carga);
             }
 
-            await _cargaService.AdicionarCargaAsync(carga);
+            try
+            {
+                await _cargaService.AdicionarCargaAsync(carga);
+            }
+            catch (InvalidOperationException exception)
+            {
+                ModelState.AddModelError(nameof(carga.cnpjEmpresa), exception.Message);
+                return View(carga);
+            }
+
             TempData["Sucesso"] = "Carga cadastrada com sucesso.";
             return RedirectToAction(nameof(Index));
         }
@@ -81,44 +90,36 @@ namespace GestãoPortuaria.Controllers
                 return View(carga);
             }
 
-            if (!await _cargaService.AtualizarCargaAsync(carga))
+            try
             {
-                return NotFound();
+                if (!await _cargaService.AtualizarCargaAsync(carga))
+                    return NotFound();
+            }
+            catch (InvalidOperationException exception)
+            {
+                ModelState.AddModelError(string.Empty, exception.Message);
+                return View(carga);
             }
 
             TempData["Sucesso"] = "Carga atualizada com sucesso.";
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var carga = await _cargaService.BuscarPelaIdAsync(id.Value);
-            return carga == null ? NotFound() : View(carga);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> Cancelar(int id)
         {
-            try
+            var (sucesso, erro) = await _cargaService.CancelarCargaAsync(id);
+            if (!sucesso)
             {
-                if (!await _cargaService.RemoverCargaAsync(id))
-                {
-                    return NotFound();
-                }
+                if (erro == "Carga não encontrada.") return NotFound();
+                TempData["Erro"] = erro;
             }
-            catch (InvalidOperationException exception)
+            else
             {
-                TempData["Erro"] = exception.Message;
-                return RedirectToAction(nameof(Index));
+                TempData["Sucesso"] = "Carga cancelada. O registro foi mantido no sistema.";
             }
 
-            TempData["Sucesso"] = "Carga removida com sucesso.";
             return RedirectToAction(nameof(Index));
         }
     }

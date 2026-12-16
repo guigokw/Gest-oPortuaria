@@ -6,7 +6,7 @@
 
 <div class="mb-3">
     <h1 class="mb-1">Editar operação #@Model.idOperacaoPortuaria</h1>
-    <p class="text-muted mb-0">Revise e atualize os dados associados à operação portuária.</p>
+    <p class="text-muted mb-0">A situação, os vínculos e os horários são controlados pelas ações operacionais. Nesta tela é possível ajustar o tipo da operação.</p>
 </div>
 <hr />
 <div class="row">
@@ -24,46 +24,44 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="situacaoOperacaoPortuaria" class="form-label">Situação</label>
-                    <select asp-for="situacaoOperacaoPortuaria" asp-items="Html.GetEnumSelectList<GestãoPortuaria.Enum.SituacaoOperacaoPortuaria>()" class="form-select">
-                        <option value="">Selecione...</option>
-                    </select>
-                    <span asp-validation-for="situacaoOperacaoPortuaria" class="text-danger"></span>
+                    <label class="form-label">Situação</label>
+                    <input value="@Model.situacaoOperacaoPortuaria" class="form-control" readonly />
+                    <input asp-for="situacaoOperacaoPortuaria" type="hidden" />
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="IMOembarcacao" class="form-label">Número IMO da embarcação</label>
-                    <input asp-for="IMOembarcacao" class="form-control" inputmode="numeric" maxlength="7" />
+                    <input asp-for="IMOembarcacao" class="form-control" inputmode="numeric" maxlength="7" readonly />
                     <span asp-validation-for="IMOembarcacao" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="idAtracacao" class="form-label">ID da atracação</label>
-                    <input asp-for="idAtracacao" class="form-control" type="number" min="1" />
+                    <input asp-for="idAtracacao" class="form-control" type="number" min="1" readonly />
                     <span asp-validation-for="idAtracacao" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="idCarga" class="form-label">ID da carga</label>
-                    <input asp-for="idCarga" class="form-control" type="number" min="1" />
+                    <input asp-for="idCarga" class="form-control" type="number" min="1" readonly />
                     <span asp-validation-for="idCarga" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="CpfFuncionario" class="form-label">CPF do funcionário</label>
-                    <input asp-for="CpfFuncionario" class="form-control" placeholder="000.000.000-00" />
+                    <input asp-for="CpfFuncionario" class="form-control" placeholder="000.000.000-00" readonly />
                     <span asp-validation-for="CpfFuncionario" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="dataHoraInicioOperacao" class="form-label">Início da operação</label>
-                    <input asp-for="dataHoraInicioOperacao" class="form-control" type="datetime-local" />
+                    <input asp-for="dataHoraInicioOperacao" class="form-control" type="datetime-local" readonly />
                     <span asp-validation-for="dataHoraInicioOperacao" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="dataHoraFimOperacao" class="form-label">Fim da operação</label>
-                    <input asp-for="dataHoraFimOperacao" class="form-control" type="datetime-local" />
+                    <input asp-for="dataHoraFimOperacao" class="form-control" type="datetime-local" readonly />
                     <span asp-validation-for="dataHoraFimOperacao" class="text-danger"></span>
                 </div>
 

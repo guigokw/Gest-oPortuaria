@@ -50,8 +50,8 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task<List<Atracacao>> ListarHistoricoAsync()
         {
             return await _context.Atracacao
-                .Where(a => a.situacaoAtracacao == SituacaoAtracacao.operacao_concluida)
-                .OrderByDescending(a => a.dataAtracacaoReaisSaida)
+                .Where(a => a.situacaoAtracacao == SituacaoAtracacao.operacao_concluida || a.situacaoAtracacao == SituacaoAtracacao.cancelado)
+                .OrderByDescending(a => a.dataAtracacaoReaisSaida ?? a.dataAtracacaoPrevistoChegada)
                 .ToListAsync();
         }
 
@@ -73,7 +73,9 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
             return await _context.Atracacao.AnyAsync(a =>
                 a.idBerco == idBerco &&
                 a.idAtracacao != ignorarAtracacaoId &&
+                a.situacaoAtracacao != null &&
                 a.situacaoAtracacao != SituacaoAtracacao.operacao_concluida &&
+                a.situacaoAtracacao != SituacaoAtracacao.cancelado &&
                 inicio < (a.dataAtracacaoReaisSaida ?? a.dataAtracacaoPrevistoSaida) &&
                 fim > (a.dataAtracacaoReaisChegada ?? a.dataAtracacaoPrevistoChegada));
         }
@@ -84,9 +86,20 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
             return await _context.Atracacao.AnyAsync(a =>
                 a.ImoEmbarcacao == imoEmbarcacao &&
                 a.idAtracacao != ignorarAtracacaoId &&
+                a.situacaoAtracacao != null &&
                 a.situacaoAtracacao != SituacaoAtracacao.operacao_concluida &&
+                a.situacaoAtracacao != SituacaoAtracacao.cancelado &&
                 inicio < (a.dataAtracacaoReaisSaida ?? a.dataAtracacaoPrevistoSaida) &&
                 fim > (a.dataAtracacaoReaisChegada ?? a.dataAtracacaoPrevistoChegada));
+        }
+
+        public async Task<bool> PossuiOperacoesNaoFinalizadasAsync(int idAtracacao)
+        {
+            return await _context.OperacaoPortuaria.AnyAsync(operacao =>
+                operacao.idAtracacao == idAtracacao &&
+                (operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.AguardandoInicio ||
+                 operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.EmAndamento ||
+                 operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Paralisada));
         }
 
         public async Task<bool> ExisteAsync(int idAtracacao)
@@ -104,12 +117,6 @@ namespace GestãoPortuaria.Repositorio.Implementacoes
         public async Task AtualizarAsync(Atracacao atracacao)
         {
             _context.Atracacao.Update(atracacao);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task RemoverAsync(Atracacao atracacao)
-        {
-            _context.Atracacao.Remove(atracacao);
             await _context.SaveChangesAsync();
         }
 

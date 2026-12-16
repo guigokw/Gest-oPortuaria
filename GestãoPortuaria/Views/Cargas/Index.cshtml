@@ -97,7 +97,12 @@
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-secondary">Detalhes</a>
                             <a asp-action="Edit" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-primary">Editar</a>
-                            <a asp-action="Delete" asp-route-id="@carga.idCarga" class="btn btn-sm btn-outline-danger">Excluir</a>
+                            @if (carga.situacaoCarga != SituacaoCarga.Cancelada && carga.situacaoCarga != SituacaoCarga.Concluida)
+                            {
+                                <form asp-action="Cancelar" asp-route-id="@carga.idCarga" method="post" onsubmit="return confirm('Cancelar esta carga? O registro será preservado.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

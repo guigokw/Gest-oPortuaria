@@ -5,7 +5,7 @@
 }
 
 <h1>Editar atracação #@Model.idAtracacao</h1>
-<p class="text-muted">Revise os horários, os vínculos e a situação da atracação.</p>
+<p class="text-muted">Revise os horários e os vínculos da atracação prevista. O estado e os horários reais são atualizados pelas ações operacionais.</p>
 <hr />
 <div class="row">
     <div class="col-lg-8">
@@ -29,9 +29,8 @@
                     <span asp-validation-for="dataAtracacaoPrevistoChegada" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="dataAtracacaoReaisChegada" class="form-label">Chegada real</label>
-                    <input asp-for="dataAtracacaoReaisChegada" class="form-control" type="datetime-local" />
-                    <span asp-validation-for="dataAtracacaoReaisChegada" class="text-danger"></span>
+                    <label class="form-label">Chegada real</label>
+                    <input value="@(Model.dataAtracacaoReaisChegada?.ToString("yyyy-MM-ddTHH:mm") ?? "")" class="form-control" type="datetime-local" readonly />
                 </div>
                 <div class="col-md-6">
                     <label asp-for="dataAtracacaoPrevistoSaida" class="form-label">Saída prevista</label>
@@ -39,16 +38,13 @@
                     <span asp-validation-for="dataAtracacaoPrevistoSaida" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="dataAtracacaoReaisSaida" class="form-label">Saída real</label>
-                    <input asp-for="dataAtracacaoReaisSaida" class="form-control" type="datetime-local" />
-                    <span asp-validation-for="dataAtracacaoReaisSaida" class="text-danger"></span>
+                    <label class="form-label">Saída real</label>
+                    <input value="@(Model.dataAtracacaoReaisSaida?.ToString("yyyy-MM-ddTHH:mm") ?? "")" class="form-control" type="datetime-local" readonly />
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="situacaoAtracacao" class="form-label">Situação</label>
-                    <select asp-for="situacaoAtracacao" asp-items="Html.GetEnumSelectList<SituacaoAtracacao>()" class="form-select">
-                        <option value="">Não informada</option>
-                    </select>
-                    <span asp-validation-for="situacaoAtracacao" class="text-danger"></span>
+                    <label class="form-label">Situação</label>
+                    <input value="@(Model.situacaoAtracacao?.ToString() ?? "Não informada")" class="form-control" readonly />
+                    <input asp-for="situacaoAtracacao" type="hidden" />
                 </div>
                 <div class="col-12 d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">Salvar alterações</button>

@@ -11,8 +11,6 @@ namespace GestãoPortuaria.Repositorio.Interfaces
 
         Task<bool> AtualizarFuncionarioAsync(Funcionario funcionario);
 
-        Task RemoverFuncionarioAsync(Funcionario funcionario);
-
         Task SalvarAlteracoesAsync();
 
         Task<bool> FuncionarioExisteAsync(string cpf);
@@ -30,6 +28,7 @@ namespace GestãoPortuaria.Repositorio.Interfaces
         Task<OperacaoPortuaria?> BuscarOperacaoPortuariaAsync(int id);
 
         Task<bool> OperacaoPortuariaRelacionadaFuncionario(string cpf);
+        Task<bool> PossuiOperacoesNaoFinalizadasAsync(string cpf);
 
     }
 }

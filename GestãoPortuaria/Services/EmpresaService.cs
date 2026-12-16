@@ -31,8 +31,8 @@ namespace GestãoPortuaria.Services
                 return (false, "Empresa não encontrada.");
             }
 
-            if (empresa.SituacaoCadastral == SituacaoCadastralEmpresa.Inapta &&
-                empresaExistente.SituacaoCadastral != SituacaoCadastralEmpresa.Inapta)
+            if (empresa.SituacaoCadastral != SituacaoCadastralEmpresa.Ativa &&
+                empresaExistente.SituacaoCadastral == SituacaoCadastralEmpresa.Ativa)
             {
                 var erro = await VerificarRelacionamentosAsync(empresa.CNPJ);
                 if (erro != null) return (false, erro);
@@ -41,15 +41,6 @@ namespace GestãoPortuaria.Services
             return await _empresaRepository.AtualizarEmpresaAsync(empresa)
                 ? (true, string.Empty)
                 : (false, "Empresa não encontrada.");
-        }
-
-        public async Task<(bool sucesso, string erro)> RemoverEmpresaAsync(Empresa empresa)
-        {
-            var erro = await VerificarRelacionamentosAsync(empresa.CNPJ);
-            if (erro != null) return (false, erro);
-
-            await _empresaRepository.RemoverEmpresaAsync(empresa);
-            return (true, string.Empty);
         }
 
         public async Task<bool> EmpresaExisteAsync(string cnpj)
@@ -131,11 +122,16 @@ namespace GestãoPortuaria.Services
 
         private async Task<string?> VerificarRelacionamentosAsync(string cnpj)
         {
-            if ((await _empresaRepository.ConsultarOperacoesRelacionadas(cnpj)).Count > 0)
-                return "A empresa possui operações portuárias relacionadas.";
+            var operacoes = await _empresaRepository.ConsultarOperacoesRelacionadas(cnpj);
+            if (operacoes.Any(operacao =>
+                operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.AguardandoInicio ||
+                operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.EmAndamento ||
+                operacao.situacaoOperacaoPortuaria == SituacaoOperacaoPortuaria.Paralisada))
+                return "A empresa possui operações portuárias em aberto e não pode ser inativada.";
 
-            if ((await _empresaRepository.ConsultarCargasPorEmpresa(cnpj)).Count > 0)
-                return "A empresa possui cargas relacionadas.";
+            var cargas = await _empresaRepository.ConsultarCargasPorEmpresa(cnpj);
+            if (cargas.Any(carga => carga.situacaoCarga != SituacaoCarga.Cancelada && carga.situacaoCarga != SituacaoCarga.Concluida))
+                return "A empresa possui cargas que ainda não foram concluídas ou canceladas.";
 
             return null;
         }

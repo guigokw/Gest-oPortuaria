@@ -109,7 +109,12 @@
                                 </form>
                             }
                             <a asp-action="Edit" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-sm btn-outline-primary">Editar</a>
-                            <a asp-action="Delete" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" class="btn btn-sm btn-outline-danger">Excluir</a>
+                            @if (item.situacaoOperacaoPortuaria == GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.Planejada || item.situacaoOperacaoPortuaria == GestãoPortuaria.Enum.SituacaoOperacaoPortuaria.AguardandoInicio)
+                            {
+                                <form asp-action="CancelarOperacao" asp-route-idoperacaoportuaria="@item.idOperacaoPortuaria" method="post" onsubmit="return confirm('Cancelar esta operação? O registro será preservado.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                </form>
+                            }
                         </div>
                     </td>
                 </tr>

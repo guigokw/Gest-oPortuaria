@@ -36,24 +36,6 @@ namespace GestãoPortuaria.Services
             return true;
         }
 
-
-
-        public async Task<bool> RemoverFuncionarioAsync(string cpf)
-        {
-            var funcionarioExistente = await BuscarFuncionarioPeloCpfAsync(cpf);
-            if (funcionarioExistente == null)
-            {
-                return false;
-            }
-            var operacaoRelacionada = await OperacaoPortuariaRelacionadaFuncionarioAsync(cpf);
-            if (operacaoRelacionada)
-            {
-                return false;
-            }
-            await _funcionarioRepository.RemoverFuncionarioAsync(funcionarioExistente);
-            return true;
-        }
-
         public async Task<(bool sucesso, string mensagem)> AtualizarFuncionarioAsync(Funcionario funcionario)
         {
             var funcionarioExistente = await BuscarFuncionarioPeloCpfAsync(funcionario.CPF);
@@ -63,6 +45,12 @@ namespace GestãoPortuaria.Services
             }
 
             funcionarioExistente.NomeFuncionario = funcionario.NomeFuncionario;
+            if (funcionario.SituacaoFuncionario != SituacaoFuncionario.Ativo &&
+                await _funcionarioRepository.PossuiOperacoesNaoFinalizadasAsync(funcionario.CPF))
+            {
+                return (false, "O funcionário não pode ser inativado enquanto houver operações portuárias em aberto.");
+            }
+
             funcionarioExistente.EmailFuncionario = funcionario.EmailFuncionario;
             funcionarioExistente.CargoFuncionario = funcionario.CargoFuncionario;
             funcionarioExistente.dataContratacao = funcionario.dataContratacao;
@@ -124,14 +112,14 @@ namespace GestãoPortuaria.Services
             return await _funcionarioRepository.OperacaoPortuariaRelacionadaFuncionario(cpf);
         }
 
-        public async Task<Funcionario> InativarFuncionario(string cpf)
+        public async Task<Funcionario?> InativarFuncionario(string cpf)
         {
             var funcionario = await BuscarFuncionarioPeloCpfAsync(cpf);
-            if (funcionario != null)
-            {
-                funcionario.SituacaoFuncionario = SituacaoFuncionario.Inativo;
-                await _funcionarioRepository.AtualizarFuncionarioAsync(funcionario);
-            }
+            if (funcionario == null || await _funcionarioRepository.PossuiOperacoesNaoFinalizadasAsync(cpf))
+                return null;
+
+            funcionario.SituacaoFuncionario = SituacaoFuncionario.Inativo;
+            await _funcionarioRepository.AtualizarFuncionarioAsync(funcionario);
             return funcionario;
         }
 

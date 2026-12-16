@@ -9,8 +9,6 @@ namespace GestãoPortuaria.Repositorio.Interfaces
 
         Task<bool> AtualizarOperacaoPortuariaAsync(OperacaoPortuaria operacaoPortuaria);
 
-        Task RemoverOperacaoPortuariaAsync(OperacaoPortuaria operacaoPortuaria);
-
         Task<bool> OperacaoPortuariaExisteAsync(int id);
 
         Task<bool> FuncionarioExisteAsync(string cpf);

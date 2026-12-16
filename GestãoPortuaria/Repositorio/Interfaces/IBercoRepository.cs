@@ -11,9 +11,9 @@ namespace GestãoPortuaria.Repositorio.Interfaces
         Task<bool> ExisteAsync(int idBerco);
         Task<bool> NomeJaExisteAsync(string nomeBerco, int? ignorarBercoId = null);
         Task<bool> PossuiAtracacoesVinculadasAsync(int idBerco);
+        Task<bool> PossuiAtracacoesNaoFinalizadasAsync(int idBerco);
 
         Task AdicionarAsync(Berco berco);
         Task AtualizarAsync(Berco berco);
-        Task RemoverAsync(Berco berco);
     }
 }

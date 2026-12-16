@@ -122,40 +122,6 @@ public class EmpresasController : Controller
         return View(empresa);
     }
 
-    // GET: EMPRESAS/Delete/5
-    public async Task<IActionResult> Delete(string? cnpj)
-    {
-        if (cnpj == null)
-        {
-            return NotFound();
-        }
-
-        var empresa = await _empresaService.BuscarPeloCnpj(cnpj);
-        if (empresa == null)
-        {
-            return NotFound();
-        }
-
-        return View(empresa);
-    }
-
-    // POST: EMPRESAS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(string? cnpj)
-    {
-        if (string.IsNullOrWhiteSpace(cnpj)) return NotFound();
-
-        var empresa = await _empresaService.BuscarPeloCnpj(cnpj);
-        if (empresa == null) return NotFound();
-
-        var (sucesso, erro) = await _empresaService.RemoverEmpresaAsync(empresa);
-        if (!sucesso) TempData["Erro"] = erro;
-        else TempData["Sucesso"] = "Empresa excluída com sucesso.";
-
-        return RedirectToAction(nameof(Index));
-    }
-
     public async Task<IActionResult> ConsultarEmpresasPorTipo(TipoEmpresa tipoEmpresa)
     {
         var empresas = await _empresaService.ConsultarEmpresasPorTipo(tipoEmpresa);
